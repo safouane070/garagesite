@@ -141,6 +141,8 @@ class DealerSite
             fn (string $url) => $pool->withHeaders(['User-Agent' => self::UA])->timeout(40)->get(self::onDealer($url)),
             $urls,
         ), concurrency: 6);
+        // pool vult $responses in afrondvolgorde; array_map koppelt op positie, dus eerst terug naar URL-volgorde.
+        ksort($responses);
 
         return array_map(
             fn ($resp, string $url) => $resp instanceof Response && $resp->ok() ? $resp->body() : self::download($url),
