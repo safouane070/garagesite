@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Car;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
@@ -55,7 +56,7 @@ class DealerSite
         do {
             // _embed: de omslagfoto komt mee in de lijst, zodat de sync niet per auto een extra
             // (afgeremde, 2,5 s) aanvraag naar de media-API hoeft te doen.
-            $resp = self::http()->get(self::base() . '/wp-json/wp/v2/voertuig', [
+            $resp = self::http()->get(self::base().'/wp-json/wp/v2/voertuig', [
                 'per_page' => 100,
                 'page' => $page,
                 '_embed' => 'wp:featuredmedia',
@@ -101,7 +102,7 @@ class DealerSite
             return $url;
         }
 
-        return self::base() . ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+        return self::base().($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
     }
 
     public static function page(string $url): ?string
@@ -116,7 +117,7 @@ class DealerSite
         if ($id <= 0) {
             return null;
         }
-        $resp = self::http()->get(self::base() . "/wp-json/wp/v2/media/{$id}", ['_fields' => 'source_url']);
+        $resp = self::http()->get(self::base()."/wp-json/wp/v2/media/{$id}", ['_fields' => 'source_url']);
 
         return $resp->ok() ? ($resp->json('source_url') ?: null) : null;
     }
@@ -175,7 +176,7 @@ class DealerSite
             return 'geen geldige kilometerstand';
         }
         if ($fuel === null) {
-            return 'onbekende brandstof "' . ($rows['Brandstof'] ?? '') . '"';
+            return 'onbekende brandstof "'.($rows['Brandstof'] ?? '').'"';
         }
 
         $photos = self::gallery($html, $coverUrl);
@@ -207,7 +208,7 @@ class DealerSite
             'options' => self::options($html),
             'photos' => $photos,
             // Staat alleen in de titel ("… BTW!"); het variantdeel kapt af bij "/".
-            'vat_deductible' => \App\Models\Car::mentionsVat($title),
+            'vat_deductible' => Car::mentionsVat($title),
         ];
     }
 
@@ -222,8 +223,8 @@ class DealerSite
         foreach ($m[1] as $block) {
             $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $block)), ENT_QUOTES | ENT_HTML5)));
             foreach ($labels as $label) {
-                if (Str::startsWith($text, $label . ' ')) {
-                    $rows[$label] = trim(Str::after($text, $label . ' '));
+                if (Str::startsWith($text, $label.' ')) {
+                    $rows[$label] = trim(Str::after($text, $label.' '));
                     break;
                 }
             }
@@ -243,7 +244,7 @@ class DealerSite
         $out = [];
         foreach ($lis[1] as $li) {
             // Spaties normaliseren; aanhalingstekens/inch-tekens opschonen ("velgen 22"").
-            $label = \App\Models\Car::cleanOption(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($li), ENT_QUOTES)));
+            $label = Car::cleanOption(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($li), ENT_QUOTES)));
             if ($label !== '' && mb_strlen($label) <= 80) {
                 $out[$label] = true;
             }
@@ -265,7 +266,7 @@ class DealerSite
             return [];
         }
 
-        preg_match_all('#https?://[^"\'\s)]+/' . $id[1] . '-(\d+)(-\d+x\d+|-scaled)?\.(jpe?g|webp)#i', $html, $m, PREG_SET_ORDER);
+        preg_match_all('#https?://[^"\'\s)]+/'.$id[1].'-(\d+)(-\d+x\d+|-scaled)?\.(jpe?g|webp)#i', $html, $m, PREG_SET_ORDER);
 
         // Per fotonummer de grootste *webversie* (hoogstens 2048 px breed). Het
         // camera-origineel kan tientallen megapixels zijn: traag en geheugenvretend.
@@ -297,7 +298,7 @@ class DealerSite
         $title = trim(preg_replace('/\s+/', ' ', $title));
         $brand = null;
         foreach (self::MAKES as $make) {
-            if (Str::startsWith(Str::lower($title), Str::lower($make) . ' ')) {
+            if (Str::startsWith(Str::lower($title), Str::lower($make).' ')) {
                 $brand = $make === 'Mini' ? 'MINI' : ($make === 'Skoda' ? 'Škoda' : $make);
                 $rest = trim(Str::substr($title, Str::length($make)));
                 break;
@@ -311,7 +312,7 @@ class DealerSite
         $model = null;
         usort($knownModels, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
         foreach ($knownModels as $known) {
-            if ($known !== '' && Str::startsWith(Str::lower($rest . ' '), Str::lower($known) . ' ')) {
+            if ($known !== '' && Str::startsWith(Str::lower($rest.' '), Str::lower($known).' ')) {
                 $model = Str::substr($rest, 0, mb_strlen($known));
                 break;
             }

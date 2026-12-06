@@ -40,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
         // 2FA-code: limiet per account (de gebruiker uit de wachtwoordstap), niet per IP.
         // Per IP kon iemand met het wachtwoord en veel IP-adressen de 6 cijfers gewoon raden.
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by(
-            'two-factor:' . ($request->session()->get(TwoFactorController::SESSION_USER) ?? $request->ip())
+            'two-factor:'.($request->session()->get(TwoFactorController::SESSION_USER) ?? $request->ip())
         ));
 
         // /up (voor UptimeRobot e.d.) geeft 500 zodra database, cron of mail hapert;

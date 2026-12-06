@@ -50,11 +50,11 @@ class DealerSiteThrottleTest extends TestCase
     {
         $base = 'https://autobedrijfrijswijk.nl/wp-content/uploads/2026/09/';
         Http::fake([
-            $base . '1-2.jpg' => Http::sequence()->push('', 503)->push('foto2'),
-            $base . '*' => fn ($r) => Http::response(basename($r->url(), '.jpg') === '1-1' ? 'foto1' : 'foto3'),
+            $base.'1-2.jpg' => Http::sequence()->push('', 503)->push('foto2'),
+            $base.'*' => fn ($r) => Http::response(basename($r->url(), '.jpg') === '1-1' ? 'foto1' : 'foto3'),
         ]);
 
-        $this->assertSame(['foto1', 'foto2', 'foto3'], DealerSite::downloadAll([$base . '1-1.jpg', $base . '1-2.jpg', $base . '1-3.jpg']));
+        $this->assertSame(['foto1', 'foto2', 'foto3'], DealerSite::downloadAll([$base.'1-1.jpg', $base.'1-2.jpg', $base.'1-3.jpg']));
     }
 
     /** Foto's (wp-content/uploads) vallen niet onder de limiet: die blijven op volle snelheid. */

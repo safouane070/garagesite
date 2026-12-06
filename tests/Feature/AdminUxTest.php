@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Car;
 use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,7 +51,7 @@ class AdminUxTest extends TestCase
         $admin = User::factory()->create();
 
         $this->actingAs($admin)->post(route('admin.cars.store'), $payload)->assertRedirect();
-        $car = \App\Models\Car::firstWhere('model', 'A3');
+        $car = Car::firstWhere('model', 'A3');
         $this->assertStringContainsString('61.000 km', $car->description);
 
         $this->actingAs($admin)->put(route('admin.cars.update', $car), $payload + ['description' => 'Eigen tekst.']);
@@ -60,7 +61,7 @@ class AdminUxTest extends TestCase
     /** Verwijderen van een auto van de dealersite waarschuwt dat hij terugkomt. */
     public function test_deleting_a_synced_car_warns_it_comes_back(): void
     {
-        \App\Models\Car::factory()->create(['dealer_slug' => 'x']);
+        Car::factory()->create(['dealer_slug' => 'x']);
 
         $this->actingAs(User::factory()->create())->get(route('admin.dashboard'))
             ->assertSee('komt hij morgen terug', false);
@@ -73,7 +74,7 @@ class AdminUxTest extends TestCase
             ->get(route('admin.cars.create'))
             ->headers->get('Content-Security-Policy');
 
-        $this->assertMatchesRegularExpression("/img-src [^;]*blob:/", $csp);
+        $this->assertMatchesRegularExpression('/img-src [^;]*blob:/', $csp);
     }
 
     /** De enige beheerder mag zichzelf niet buitensluiten (er is geen registratie). */

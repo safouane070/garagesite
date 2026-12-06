@@ -18,7 +18,7 @@ class CanonicalHost
         $canonical = parse_url(config('app.url'), PHP_URL_HOST);
 
         if (app()->isProduction() && $canonical && $request->getHost() !== $canonical) {
-            return redirect()->to(rtrim(config('app.url'), '/') . $request->getRequestUri(), 301);
+            return redirect()->to(rtrim(config('app.url'), '/').$request->getRequestUri(), 301);
         }
 
         return $next($request);

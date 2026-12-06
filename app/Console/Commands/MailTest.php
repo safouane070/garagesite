@@ -38,8 +38,8 @@ class MailTest extends Command
         $from = (string) config('mail.from.address');
         $domain = substr(strrchr($from, '@') ?: '', 1);
 
-        $this->line("Mailer: {$mailer}" . ($mailer === 'smtp' ? " via {$host}:" . config("mail.mailers.smtp.port") : ''));
-        $this->line("Afzender: {$from} · naar de zaak: " . config('brand.contact.email'));
+        $this->line("Mailer: {$mailer}".($mailer === 'smtp' ? " via {$host}:".config('mail.mailers.smtp.port') : ''));
+        $this->line("Afzender: {$from} · naar de zaak: ".config('brand.contact.email'));
 
         $ok = true;
         if (in_array($mailer, ['log', 'array'], true)) {
@@ -71,7 +71,7 @@ class MailTest extends Command
             Mail::to($this->argument('to'))->sendNow(new LeadReceived($lead));
             Mail::to($this->argument('to'))->sendNow(new LeadConfirmation($lead));
         } catch (\Throwable $e) {
-            $this->error('  ✗ Versturen mislukt: ' . $e->getMessage());
+            $this->error('  ✗ Versturen mislukt: '.$e->getMessage());
 
             return self::FAILURE;
         }
@@ -95,7 +95,7 @@ class MailTest extends Command
         $ok = true;
         $spf = array_values(array_filter($txt($domain), fn ($t) => str_starts_with($t, 'v=spf1')));
         if (count($spf) !== 1) {
-            $this->warn('  ✗ SPF: ' . (count($spf) === 0 ? 'geen record' : 'meerdere records (mag er maar één zijn)'));
+            $this->warn('  ✗ SPF: '.(count($spf) === 0 ? 'geen record' : 'meerdere records (mag er maar één zijn)'));
             $ok = false;
         } elseif ($provider && ! str_contains($spf[0], $provider['spf'])) {
             $this->warn("  ✗ SPF staat de mailserver niet toe (mist include:{$provider['spf']}): {$spf[0]}");

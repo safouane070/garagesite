@@ -11,7 +11,9 @@ use App\Support\CarDescription;
 use App\Support\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CarController extends Controller
@@ -49,7 +51,7 @@ class CarController extends Controller
     /** Formulier voor een nieuwe auto. */
     public function create(): View
     {
-        return view('admin.cars.create', ['car' => new Car()]);
+        return view('admin.cars.create', ['car' => new Car]);
     }
 
     /** Nieuwe auto opslaan. */
@@ -101,7 +103,7 @@ class CarController extends Controller
     public function updateStatus(Request $request, Car $car): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', \Illuminate\Validation\Rule::enum(CarStatus::class)],
+            'status' => ['required', Rule::enum(CarStatus::class)],
         ]);
 
         $car->update(['status' => $validated['status']]);
@@ -215,7 +217,7 @@ class CarController extends Controller
      * Legt een volgorde vast: sort_order 0..n-1 en alleen de eerste is omslag.
      * Zo zijn "volgorde" en "omslag" nooit met elkaar in tegenspraak.
      */
-    private function reorder(Car $car, \Illuminate\Support\Collection $images): void
+    private function reorder(Car $car, Collection $images): void
     {
         foreach ($images->values() as $i => $img) {
             $img->update(['sort_order' => $i, 'is_primary' => $i === 0]);

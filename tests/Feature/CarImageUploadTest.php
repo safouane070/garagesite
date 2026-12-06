@@ -18,7 +18,7 @@ class CarImageUploadTest extends TestCase
     {
         $img = imagecreatetruecolor($w, $h);
         imagefilledrectangle($img, 0, 0, $w, $h, imagecolorallocate($img, 200, 30, 40));
-        $path = tempnam(sys_get_temp_dir(), 'car') . '.jpg';
+        $path = tempnam(sys_get_temp_dir(), 'car').'.jpg';
         imagejpeg($img, $path, 90);
 
         return new UploadedFile($path, 'telefoon.jpg', 'image/jpeg', null, true);
@@ -74,9 +74,9 @@ class CarImageUploadTest extends TestCase
         $jpeg = file_get_contents($file->getRealPath());
 
         // TIFF little-endian, 1 IFD-regel: tag 0x0112 (Orientation), SHORT, waarde 6.
-        $tiff = "II\x2A\x00\x08\x00\x00\x00" . "\x01\x00" . "\x12\x01\x03\x00\x01\x00\x00\x00\x06\x00\x00\x00" . "\x00\x00\x00\x00";
-        $app1 = "Exif\x00\x00" . $tiff;
-        file_put_contents($file->getRealPath(), substr($jpeg, 0, 2) . "\xFF\xE1" . pack('n', strlen($app1) + 2) . $app1 . substr($jpeg, 2));
+        $tiff = "II\x2A\x00\x08\x00\x00\x00"."\x01\x00"."\x12\x01\x03\x00\x01\x00\x00\x00\x06\x00\x00\x00"."\x00\x00\x00\x00";
+        $app1 = "Exif\x00\x00".$tiff;
+        file_put_contents($file->getRealPath(), substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($app1) + 2).$app1.substr($jpeg, 2));
 
         return new UploadedFile($file->getRealPath(), 'staand.jpg', 'image/jpeg', null, true);
     }
@@ -98,7 +98,7 @@ class CarImageUploadTest extends TestCase
     {
         Storage::fake('public');
         $car = Car::factory()->create(['status' => 'available']);
-        $path = tempnam(sys_get_temp_dir(), 'car') . '.png';
+        $path = tempnam(sys_get_temp_dir(), 'car').'.png';
         imagepng(imagecreatetruecolor(800, 600), $path);
 
         $this->actingAs(User::factory()->create())

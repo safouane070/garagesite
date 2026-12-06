@@ -24,22 +24,22 @@ return [
     'contact' => [
         // Weergavevorm en tel:-vorm (zonder spaties) apart, zodat het nummer
         // netjes toont én klikbaar blijft.
-        'phone'         => env('BRAND_PHONE', '085 130 40 58'),
-        'phone_href'    => env('BRAND_PHONE_HREF', '+31851304058'),
+        'phone' => env('BRAND_PHONE', '085 130 40 58'),
+        'phone_href' => env('BRAND_PHONE_HREF', '+31851304058'),
 
         // Tweede (mobiele) nummer.
-        'mobile'        => env('BRAND_MOBILE', '06 4467 48 48'),
-        'mobile_href'   => env('BRAND_MOBILE_HREF', '+31644674848'),
+        'mobile' => env('BRAND_MOBILE', '06 4467 48 48'),
+        'mobile_href' => env('BRAND_MOBILE_HREF', '+31644674848'),
 
         // WhatsApp: alleen cijfers met landcode (voor wa.me/…).
-        'whatsapp'      => env('BRAND_WHATSAPP', '31611565177'),
+        'whatsapp' => env('BRAND_WHATSAPP', '31611565177'),
 
-        'email'         => env('BRAND_EMAIL', 'info@autobedrijfrijswijk.nl'),
-        'address'       => env('BRAND_ADDRESS', 'Poldermeesterstraat 16, 2288 GV Rijswijk'),
-        'city'          => env('BRAND_CITY', 'Rijswijk'),
+        'email' => env('BRAND_EMAIL', 'info@autobedrijfrijswijk.nl'),
+        'address' => env('BRAND_ADDRESS', 'Poldermeesterstraat 16, 2288 GV Rijswijk'),
+        'city' => env('BRAND_CITY', 'Rijswijk'),
 
         // Korte samenvatting (footer-regel) + gedetailleerd per dag (contactpagina).
-        'hours'         => env('BRAND_HOURS', 'Ma–Za · 09:00–18:00'),
+        'hours' => env('BRAND_HOURS', 'Ma–Za · 09:00–18:00'),
     ],
 
     // Openingstijden per dag. Losse "note" voor de "bel even vooraf"-melding.
@@ -61,7 +61,7 @@ return [
     // zodat ze kloppen én centraal aanpasbaar zijn.
     'trust' => [
         'inspection_points' => (int) env('BRAND_INSPECTION_POINTS', 40),
-        'warranty_months'   => (int) env('BRAND_WARRANTY_MONTHS', 12),
+        'warranty_months' => (int) env('BRAND_WARRANTY_MONTHS', 12),
     ],
 
     // Echte Google-reviews (score + aantal zoals op het Google Bedrijfsprofiel
@@ -69,10 +69,10 @@ return [
     // exacte review-URL in (Google Bedrijfsprofiel → "Reviews delen").
     'reviews' => [
         'rating' => (float) env('BRAND_REVIEW_RATING', 4.7),
-        'count'  => (int) env('BRAND_REVIEW_COUNT', 227),
+        'count' => (int) env('BRAND_REVIEW_COUNT', 227),
         // Echte Google-bedrijfslink (CID van het Google-profiel — opent de zaak
         // met reviews). Geverifieerd op Google Maps: 4,7 · 227 reviews.
-        'url'    => env('BRAND_REVIEW_URL', 'https://www.google.com/maps?cid=12874092222779176954'),
+        'url' => env('BRAND_REVIEW_URL', 'https://www.google.com/maps?cid=12874092222779176954'),
         // Publieke Trustindex-widget-ID van de zaak — databron voor
         // `php artisan reviews:fetch`, dat de echte reviews ophaalt en cachet.
         // Niet in de HTML embed (we tonen ze in eigen stijl), puur als bron.
@@ -129,8 +129,8 @@ return [
     // (De oude site toont het btw-nummer ten onrechte als "KvK".)
     'company' => [
         'legal_name' => env('BRAND_LEGAL_NAME', 'BS Rijswijk Automotive B.V.'),
-        'kvk'        => env('BRAND_KVK', '95760733'),
-        'vat'        => env('BRAND_VAT', 'NL867282368B01'),
+        'kvk' => env('BRAND_KVK', '95760733'),
+        'vat' => env('BRAND_VAT', 'NL867282368B01'),
     ],
 
     // Bezoekersstatistiek zonder cookies (Plausible, of zelf gehost via PLAUSIBLE_SCRIPT).

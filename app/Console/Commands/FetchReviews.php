@@ -29,21 +29,24 @@ class FetchReviews extends Command
         $id = (string) config('brand.reviews.trustindex_widget_id');
         if ($id === '') {
             $this->error('Geen brand.reviews.trustindex_widget_id ingesteld.');
+
             return self::FAILURE;
         }
 
         // Widget-content: cdn.trustindex.io/widgets/<eerste2>/<id>/content.html
-        $url = "https://cdn.trustindex.io/widgets/" . substr($id, 0, 2) . "/{$id}/content.html";
+        $url = 'https://cdn.trustindex.io/widgets/'.substr($id, 0, 2)."/{$id}/content.html";
 
         try {
             $resp = Http::withHeaders(['User-Agent' => self::UA])->timeout(25)->retry(2, 400)->get($url);
         } catch (\Throwable $e) {
-            $this->error('Ophalen mislukt: ' . $e->getMessage());
+            $this->error('Ophalen mislukt: '.$e->getMessage());
+
             return self::FAILURE;
         }
 
         if (! $resp->ok()) {
             $this->error("Ophalen mislukt (HTTP {$resp->status()}).");
+
             return self::FAILURE;
         }
 
@@ -59,11 +62,12 @@ class FetchReviews extends Command
 
         if (empty($reviews)) {
             $this->warn('Geen reviews gevonden — cache ongewijzigd gelaten.');
+
             return self::SUCCESS;
         }
 
         Storage::put(Reviews::CACHE, json_encode($reviews, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
-        $this->info(count($reviews) . ' reviews opgehaald en gecachet.');
+        $this->info(count($reviews).' reviews opgehaald en gecachet.');
 
         return self::SUCCESS;
     }

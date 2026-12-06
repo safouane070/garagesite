@@ -130,7 +130,7 @@ class Equipment
 
     /**
      * @param  list<string>  $clean  uitvoer van clean()
-     * @return array<string, list<string>>  groep => opties, in vaste volgorde, lege groepen weg
+     * @return array<string, list<string>> groep => opties, in vaste volgorde, lege groepen weg
      */
     public static function groups(array $clean): array
     {
@@ -151,7 +151,7 @@ class Equipment
     {
         $o = mb_strtolower($option);
         foreach (self::RULES as $pattern => $group) {
-            if (preg_match($pattern . 'u', $o)) {
+            if (preg_match($pattern.'u', $o)) {
                 return $group;
             }
         }
@@ -179,11 +179,11 @@ class Equipment
         };
         $parts = array_values(array_filter([
             array_filter($lines, fn ($l) => preg_match('/bestuurder|passagier|dubbele|^airbag$/', $l)) ? 'voor' : null,
-            ($side = $where('side')) ? 'zij' . $place($side) : null,
-            ($head = $where('hoofd')) ? 'hoofd' . $place($head) : null,
+            ($side = $where('side')) ? 'zij'.$place($side) : null,
+            ($head = $where('hoofd')) ? 'hoofd'.$place($head) : null,
             $where('knie') ? 'knie' : null,
         ]));
-        $label = 'Airbags' . ($parts ? ' ' . (count($parts) > 1 ? implode(', ', array_slice($parts, 0, -1)) . ' en ' . end($parts) : $parts[0]) : '');
+        $label = 'Airbags'.($parts ? ' '.(count($parts) > 1 ? implode(', ', array_slice($parts, 0, -1)).' en '.end($parts) : $parts[0]) : '');
 
         $rest = array_diff_key($options, $bags);
         $rest[array_key_first($bags)] = $label;

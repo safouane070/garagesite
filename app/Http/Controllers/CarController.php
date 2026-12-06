@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\CarStatus;
 use App\Models\Car;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -87,7 +88,7 @@ class CarController extends Controller
      * niet genoeg (de duurste of goedkoopste auto), dan aanvullen met wat qua prijs
      * het dichtst bij ligt, zodat het blok nooit leeg of half blijft.
      */
-    private function related(Car $car): \Illuminate\Support\Collection
+    private function related(Car $car): Collection
     {
         $price = (float) $car->price;
         $base = fn () => Car::available()->with('primaryImage')->where('id', '!=', $car->id)

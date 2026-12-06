@@ -60,7 +60,7 @@ class SyncCars extends Command implements Isolatable
         try {
             $vehicles = collect(DealerSite::vehicles())->keyBy('slug');
         } catch (\Throwable $e) {
-            $this->error('Voorraadlijst van de dealersite niet op te halen — niets gewijzigd. ' . $e->getMessage());
+            $this->error('Voorraadlijst van de dealersite niet op te halen — niets gewijzigd. '.$e->getMessage());
 
             return self::FAILURE;
         }
@@ -95,7 +95,7 @@ class SyncCars extends Command implements Isolatable
         if ($active->count() > 2 && $gone->count() / $active->count() > self::MAX_GONE_RATIO && ! $this->option('force')) {
             $this->error(sprintf(
                 "Gestopt vóór enige wijziging: %d van de %d gekoppelde auto's lijkt verdwenen. Dat wijst eerder op een "
-                . 'veranderde of haperende dealersite dan op een lege voorraad. Controleer de site; weet je het zeker, gebruik --force.',
+                .'veranderde of haperende dealersite dan op een lege voorraad. Controleer de site; weet je het zeker, gebruik --force.',
                 $gone->count(), $active->count()
             ));
 
@@ -144,16 +144,18 @@ class SyncCars extends Command implements Isolatable
             if (is_string($data)) {
                 $this->warn("  niet leesbaar ({$data}): {$v['title']}");
                 $failed++;
+
                 continue;
             }
 
             if ($twin = $this->findTwin($pool, $data)) {
                 $pool = $pool->reject(fn (Car $c) => $c->id === $twin->id)->values();
-                $this->line("  " . ($this->dry ? 'zou koppelen' : 'gekoppeld') . ": {$twin->title()} ↔ {$v['title']}");
+                $this->line('  '.($this->dry ? 'zou koppelen' : 'gekoppeld').": {$twin->title()} ↔ {$v['title']}");
                 if (! $this->dry) {
                     $this->applyUpdate($twin->fill(['dealer_slug' => $v['slug']]), $data, Carbon::parse($v['modified']));
                 }
                 $twinned++;
+
                 continue;
             }
 
@@ -186,7 +188,7 @@ class SyncCars extends Command implements Isolatable
         $read = $new->count() + $updateRead;
         $readable = $read === 0 ? 1.0 : ($read - $failed - $updateFailed) / $read;
         $this->info(sprintf(
-            "%s: %d nieuw, %d op identiteit gekoppeld, %d verkocht, %d bijgewerkt, %d niet leesbaar/overgeslagen, %d niet gekoppeld. Leesbaar: %d%%.",
+            '%s: %d nieuw, %d op identiteit gekoppeld, %d verkocht, %d bijgewerkt, %d niet leesbaar/overgeslagen, %d niet gekoppeld. Leesbaar: %d%%.',
             $this->dry ? 'Dry-run (niets gewijzigd)' : 'Klaar',
             $created, $twinned, $gone->count(), $updated, $failed + $updateFailed, $pool->count(), round($readable * 100)
         ));
@@ -235,6 +237,7 @@ class SyncCars extends Command implements Isolatable
             if (is_string($data)) {
                 $this->warn("  niet bijgewerkt ({$data}): {$car->title()}");
                 $failed++;
+
                 continue;
             }
             $updated += $this->applyUpdate($car, $data, $modified) ? 1 : 0;
@@ -306,7 +309,7 @@ class SyncCars extends Command implements Isolatable
         });
         $old->each->deleteFiles();
 
-        $this->line("  foto's: {$car->title()} {$old->count()} → " . count($new));
+        $this->line("  foto's: {$car->title()} {$old->count()} → ".count($new));
 
         return true;
     }
@@ -351,7 +354,7 @@ class SyncCars extends Command implements Isolatable
                 return $car;
             });
 
-            $this->line("  nieuw: {$car->title()} (" . count($paths) . " foto's)");
+            $this->line("  nieuw: {$car->title()} (".count($paths)." foto's)");
 
             return true;
         } catch (\Throwable $e) {
@@ -406,7 +409,7 @@ class SyncCars extends Command implements Isolatable
 
             return $data;
         } catch (\Throwable $e) {
-            return 'fout bij ophalen: ' . $e->getMessage();
+            return 'fout bij ophalen: '.$e->getMessage();
         }
     }
 }

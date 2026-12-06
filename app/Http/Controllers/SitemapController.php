@@ -43,7 +43,7 @@ class SitemapController extends Controller
             'Disallow: /login',
             'Disallow: /dashboard',
             '',
-            'Sitemap: ' . route('sitemap'),
+            'Sitemap: '.route('sitemap'),
             '',
         ]);
 

@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
@@ -30,7 +32,7 @@ class Marktplaats
         $paths = [];
         $base = rtrim($sellerPath, '/');
         for ($page = 1; $page <= self::MAX_PAGES; $page++) {
-            $resp = self::request(self::BASE . $base . ($page > 1 ? "/p/{$page}/" : '/'));
+            $resp = self::request(self::BASE.$base.($page > 1 ? "/p/{$page}/" : '/'));
             if (! $resp->ok()) {
                 break;
             }
@@ -59,7 +61,7 @@ class Marktplaats
 
     public static function listing(string $path): ?array
     {
-        $html = self::get(self::BASE . $path);
+        $html = self::get(self::BASE.$path);
 
         return $html === null ? null : self::parse($html);
     }
@@ -176,12 +178,12 @@ class Marktplaats
      * Afgeremd (429) of storing (5xx): wachten zoals Marktplaats vraagt (Retry-After),
      * anders 3, 6 s. Direct terug hameren houdt een blokkade alleen maar in stand.
      */
-    private static function request(string $url): \Illuminate\Http\Client\Response
+    private static function request(string $url): Response
     {
         return Http::withHeaders(['User-Agent' => self::UA, 'Accept' => 'text/html'])
             ->timeout(25)
             ->retry(3, function (int $attempt, \Throwable $e) {
-                $wait = $e instanceof \Illuminate\Http\Client\RequestException ? (int) $e->response->header('Retry-After') : 0;
+                $wait = $e instanceof RequestException ? (int) $e->response->header('Retry-After') : 0;
 
                 return min(max($wait, 0), 60) * 1000 ?: $attempt * 3000;
             }, throw: false)

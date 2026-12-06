@@ -40,7 +40,7 @@ class TwoFactorController extends Controller
             'two_factor_recovery_codes' => null,
         ])->save();
 
-        return redirect()->to(route('profile.edit') . '#tweestaps');
+        return redirect()->to(route('profile.edit').'#tweestaps');
     }
 
     public function confirm(Request $request): RedirectResponse
@@ -56,7 +56,7 @@ class TwoFactorController extends Controller
         $codes = self::newRecoveryCodes();
         $user->forceFill(['two_factor_confirmed_at' => now(), 'two_factor_recovery_codes' => $codes])->save();
 
-        return redirect()->to(route('profile.edit') . '#tweestaps')->with('two_factor_codes', $codes);
+        return redirect()->to(route('profile.edit').'#tweestaps')->with('two_factor_codes', $codes);
     }
 
     public function recoveryCodes(Request $request): RedirectResponse
@@ -67,7 +67,7 @@ class TwoFactorController extends Controller
         $codes = self::newRecoveryCodes();
         $request->user()->forceFill(['two_factor_recovery_codes' => $codes])->save();
 
-        return redirect()->to(route('profile.edit') . '#tweestaps')->with('two_factor_codes', $codes);
+        return redirect()->to(route('profile.edit').'#tweestaps')->with('two_factor_codes', $codes);
     }
 
     public function disable(Request $request): RedirectResponse
@@ -78,7 +78,7 @@ class TwoFactorController extends Controller
             'two_factor_secret' => null, 'two_factor_recovery_codes' => null, 'two_factor_confirmed_at' => null,
         ])->save();
 
-        return redirect()->to(route('profile.edit') . '#tweestaps')->with('status', 'two-factor-disabled');
+        return redirect()->to(route('profile.edit').'#tweestaps')->with('status', 'two-factor-disabled');
     }
 
     /* ─── Inloggen: tweede stap ──────────────────────────────────────── */
@@ -138,6 +138,6 @@ class TwoFactorController extends Controller
     /** @return list<string> bv. "K7QM-4XTR" */
     private static function newRecoveryCodes(): array
     {
-        return array_map(fn () => Str::upper(Str::random(4) . '-' . Str::random(4)), range(1, 8));
+        return array_map(fn () => Str::upper(Str::random(4).'-'.Str::random(4)), range(1, 8));
     }
 }

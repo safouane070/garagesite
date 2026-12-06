@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Car;
-use App\Models\CarImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -23,7 +22,7 @@ class PhotoTest extends TestCase
     private function jpeg(int $w, int $h): UploadedFile
     {
         $img = imagecreatetruecolor($w, $h);
-        $path = tempnam(sys_get_temp_dir(), 'car') . '.jpg';
+        $path = tempnam(sys_get_temp_dir(), 'car').'.jpg';
         imagejpeg($img, $path);
 
         return new UploadedFile($path, 'foto.jpg', 'image/jpeg', null, true);
@@ -64,13 +63,13 @@ class PhotoTest extends TestCase
         }
 
         // Kaart stopt bij 1024: ook een iPhone (3×) pakt dan niet het origineel van ~300 KB.
-        $card = $image->thumbUrl() . ' 640w, ' . Storage::disk('public')->url($image->md_path) . ' 1024w';
+        $card = $image->thumbUrl().' 640w, '.Storage::disk('public')->url($image->md_path).' 1024w';
         $this->get(route('cars.index'))
-            ->assertSee('srcset="' . $card . '"', false)
-            ->assertDontSee($image->url() . ' 1600w', false)
+            ->assertSee('srcset="'.$card.'"', false)
+            ->assertDontSee($image->url().' 1600w', false)
             ->assertSee('width="1600" height="1200"', false);
         // De volledige set (galerij op de detailpagina) houdt het origineel.
-        $this->assertStringEndsWith($image->url() . ' 1600w', $image->srcset());
+        $this->assertStringEndsWith($image->url().' 1600w', $image->srcset());
 
         // Verwijderen ruimt alle maten op.
         $paths = [$image->path, $image->xs_path, $image->thumb_path, $image->md_path];

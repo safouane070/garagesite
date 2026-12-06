@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\CanonicalHost;
+use App\Http\Middleware\RememberLeadSource;
+use App\Http\Middleware\SecurityHeaders;
+use App\Support\ErrorAlert;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,16 +18,16 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Vertrouwde proxy's: zie config('app.trusted_proxies'), gezet in AppServiceProvider.
         $middleware->web(prepend: [
-            \App\Http\Middleware\CanonicalHost::class,
+            CanonicalHost::class,
         ], append: [
-            \App\Http\Middleware\SecurityHeaders::class,
-            \App\Http\Middleware\RememberLeadSource::class,
+            SecurityHeaders::class,
+            RememberLeadSource::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Foutbewaking: in productie een (gedempte) mail naar de beheerder.
         // 404's, validatiefouten e.d. worden door Laravel al niet "gerapporteerd".
-        $exceptions->report(fn (\Throwable $e) => \App\Support\ErrorAlert::exception($e));
+        $exceptions->report(fn (Throwable $e) => ErrorAlert::exception($e));
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

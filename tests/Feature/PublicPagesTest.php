@@ -45,7 +45,7 @@ class PublicPagesTest extends TestCase
         $this->app['env'] = 'production';
         $this->get('/robots.txt')
             ->assertOk()
-            ->assertSee('Sitemap: ' . route('sitemap'))
+            ->assertSee('Sitemap: '.route('sitemap'))
             ->assertDontSee("Disallow: /\n", false);
         $this->get('/')->assertHeaderMissing('X-Robots-Tag');
         $this->get('https://localhost/')->assertHeader('Strict-Transport-Security', 'max-age=31536000');

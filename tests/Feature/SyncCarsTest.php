@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Car;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -74,14 +75,14 @@ class SyncCarsTest extends TestCase
         $price = $v['price'] ? "<h4>€&nbsp;<span id=\"span-375-134\" class=\"ct-span\" >{$v['price']}</span></h4>" : '';
 
         return '<html><body>'
-            . $row('Bouwjaar', $v['year']) . $row('Kilometerstand', "{$v['km']} km") . $row('Brandstof', $v['fuel'])
-            . $row('Caressorie', 'Hatchback') . $row('Kleur', 'zwart') . $row('Aantal deuren', 5)
-            . $price
-            . '<span class="ct-text-block">Transmissie</span><span class="ct-span">Automaat</span>'
-            . '<ul class="optionstest"><li>Navigatie</li><li>LED-koplampen</li><li>Panoramadak</li></ul>'
-            . implode('', array_map(fn ($n) => "<img src=\"https://autobedrijfrijswijk.nl/wp-content/uploads/2026/09/555-{$n}-1024x768.jpg\">", range(1, $v['photos'] ?? 2)))
-            . '<img src="https://autobedrijfrijswijk.nl/wp-content/uploads/2026/09/999-1-300x225.jpg">' // andere auto
-            . '</body></html>';
+            .$row('Bouwjaar', $v['year']).$row('Kilometerstand', "{$v['km']} km").$row('Brandstof', $v['fuel'])
+            .$row('Caressorie', 'Hatchback').$row('Kleur', 'zwart').$row('Aantal deuren', 5)
+            .$price
+            .'<span class="ct-text-block">Transmissie</span><span class="ct-span">Automaat</span>'
+            .'<ul class="optionstest"><li>Navigatie</li><li>LED-koplampen</li><li>Panoramadak</li></ul>'
+            .implode('', array_map(fn ($n) => "<img src=\"https://autobedrijfrijswijk.nl/wp-content/uploads/2026/09/555-{$n}-1024x768.jpg\">", range(1, $v['photos'] ?? 2)))
+            .'<img src="https://autobedrijfrijswijk.nl/wp-content/uploads/2026/09/999-1-300x225.jpg">' // andere auto
+            .'</body></html>';
     }
 
     private function jpeg(): string
@@ -184,7 +185,7 @@ class SyncCarsTest extends TestCase
 
     public function test_scheduled_sync_uses_the_shared_lock_and_parse_check(): void
     {
-        $sync = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+        $sync = collect(app(Schedule::class)->events())
             ->first(fn ($e) => str_contains((string) $e->command, 'cars:sync'));
 
         // Zonder "=1": dan zou een run die het slot niet krijgt als fout tellen (foutmail).

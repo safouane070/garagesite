@@ -1,7 +1,11 @@
 <?php
 
+use App\Models\Lead;
+use App\Support\ErrorAlert;
+use App\Support\SystemStatus;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -21,20 +25,20 @@ Schedule::command('cars:sync', [
 ])
     ->cron(config('brand.sync.cron'))
     ->when(fn () => filled(config('brand.dealer_site_url')))
-    ->onFailure(fn () => \App\Support\ErrorAlert::send(
+    ->onFailure(fn () => ErrorAlert::send(
         'Voorraad-sync mislukt',
         "cars:sync is gestopt: dealersite onbereikbaar, verdacht veel auto's verdwenen, of minder dan de helft\n"
-        . "van de voertuigpagina's leesbaar (de dealer veranderde waarschijnlijk zijn site).\n"
-        . 'Controleer de dealersite en draai zo nodig: php artisan cars:sync --dry-run',
+        ."van de voertuigpagina's leesbaar (de dealer veranderde waarschijnlijk zijn site).\n"
+        .'Controleer de dealersite en draai zo nodig: php artisan cars:sync --dry-run',
     ));
 
 // Specs aanvullen uit de Marktplaats-advertenties van de dealer (na de ochtend-sync).
 Schedule::command('cars:enrich')->dailyAt('06:30')->withoutOverlapping()
     ->when(fn () => filled(config('brand.marktplaats_seller')))
-    ->onFailure(fn () => \App\Support\ErrorAlert::send(
+    ->onFailure(fn () => ErrorAlert::send(
         'Specs uit Marktplaats niet bijgewerkt',
         "cars:enrich kon het grootste deel van de Marktplaats-advertenties niet lezen (afgeremd of andere pagina-opbouw).\n"
-        . 'Bestaande specs blijven staan; nieuwe auto\'s krijgen voorlopig geen extra specs. Probeer: php artisan cars:enrich',
+        .'Bestaande specs blijven staan; nieuwe auto\'s krijgen voorlopig geen extra specs. Probeer: php artisan cars:enrich',
     ));
 
 // Wachtrij (aanvraag-mails) verwerken. Op shared hosting draait er geen vaste
@@ -45,8 +49,8 @@ Schedule::command('queue:work --stop-when-empty --tries=3 --max-time=50')->every
 Schedule::command('cars:prune-photos')->dailyAt('05:30');
 
 // Hartslag: bewijst dat de cron draait (gecontroleerd door /up en het beheer, zie SystemStatus).
-Schedule::call(fn () => \Illuminate\Support\Facades\Cache::put(\App\Support\SystemStatus::HEARTBEAT_KEY, time(), now()->addDay()))
+Schedule::call(fn () => Cache::put(SystemStatus::HEARTBEAT_KEY, time(), now()->addDay()))
     ->everyMinute()->name('heartbeat');
 
 // AVG: oude aanvragen opruimen volgens de bewaartermijn (Lead::prunable()).
-Schedule::command('model:prune', ['--model' => [\App\Models\Lead::class]])->daily();
+Schedule::command('model:prune', ['--model' => [Lead::class]])->daily();

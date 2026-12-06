@@ -26,7 +26,7 @@ class SecurityHeaders
 
         // Statistiek (optioneel): alleen de host van het ingestelde script erbij.
         $analytics = config('brand.analytics.plausible_domain')
-            ? ' ' . preg_replace('#^(https?://[^/]+).*$#', '$1', (string) config('brand.analytics.plausible_script'))
+            ? ' '.preg_replace('#^(https?://[^/]+).*$#', '$1', (string) config('brand.analytics.plausible_script'))
             : '';
 
         $csp = implode('; ', [
@@ -36,7 +36,7 @@ class SecurityHeaders
             "font-src 'self'", // fonts zelf gehost (AVG)
             // blob: voor de upload-preview in het beheer (URL.createObjectURL).
             "img-src 'self' data: blob: https:",
-            "frame-src https://www.google.com", // alleen de kaart op /contact
+            'frame-src https://www.google.com', // alleen de kaart op /contact
             "connect-src 'self'{$analytics}",
             "base-uri 'self'",
             "form-action 'self'",

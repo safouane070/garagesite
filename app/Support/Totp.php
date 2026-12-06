@@ -2,8 +2,8 @@
 
 namespace App\Support;
 
-use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 
@@ -47,7 +47,7 @@ class Totp
     public static function verify(string $secret, string $code, ?int $now = null): ?int
     {
         $code = preg_replace('/\s+/', '', $code);
-        if (! preg_match('/^\d{' . self::DIGITS . '}$/', $code)) {
+        if (! preg_match('/^\d{'.self::DIGITS.'}$/', $code)) {
             return null;
         }
 
@@ -63,14 +63,14 @@ class Totp
 
     public static function uri(string $secret, string $account, string $issuer): string
     {
-        return 'otpauth://totp/' . rawurlencode("{$issuer}:{$account}")
-            . '?' . http_build_query(['secret' => $secret, 'issuer' => $issuer, 'digits' => self::DIGITS, 'period' => self::PERIOD]);
+        return 'otpauth://totp/'.rawurlencode("{$issuer}:{$account}")
+            .'?'.http_build_query(['secret' => $secret, 'issuer' => $issuer, 'digits' => self::DIGITS, 'period' => self::PERIOD]);
     }
 
     /** QR-code (SVG) om te scannen met de authenticator-app. */
     public static function qrSvg(string $uri): string
     {
-        return (new Writer(new ImageRenderer(new RendererStyle(200, 1), new SvgImageBackEnd())))->writeString($uri);
+        return (new Writer(new ImageRenderer(new RendererStyle(200, 1), new SvgImageBackEnd)))->writeString($uri);
     }
 
     private static function decode(string $secret): string

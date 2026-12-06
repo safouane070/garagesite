@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Lead extends Model
@@ -18,13 +18,13 @@ class Lead extends Model
 
     /** Onderwerpen die de bezoeker in het formulier kan kiezen. */
     public const TYPES = [
-        'vraag'        => 'Algemene vraag',
+        'vraag' => 'Algemene vraag',
         'bezichtiging' => 'Bezichtiging plannen',
-        'proefrit'     => 'Proefrit aanvragen',
-        'inruil'       => 'Inruil bespreken',
+        'proefrit' => 'Proefrit aanvragen',
+        'inruil' => 'Inruil bespreken',
         'financiering' => 'Financiering aanvragen',
-        'inkoop'       => 'Auto verkopen',
-        'aankoop'      => 'Aankoopbegeleiding',
+        'inkoop' => 'Auto verkopen',
+        'aankoop' => 'Aankoopbegeleiding',
         'zoekopdracht' => 'Zoekopdracht plaatsen',
     ];
 

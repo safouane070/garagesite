@@ -9,13 +9,11 @@ use Illuminate\Mail\Mailables\Envelope;
 /** Foutmelding voor de beheerder (zie App\Support\ErrorAlert). Platte tekst. */
 class ErrorAlertMail extends Mailable
 {
-    public function __construct(public string $alertSubject, public string $alertBody)
-    {
-    }
+    public function __construct(public string $alertSubject, public string $alertBody) {}
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: '[' . config('app.name') . '] ' . $this->alertSubject);
+        return new Envelope(subject: '['.config('app.name').'] '.$this->alertSubject);
     }
 
     public function content(): Content

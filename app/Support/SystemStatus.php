@@ -42,12 +42,12 @@ class SystemStatus
 
         $oldest = DB::table('jobs')->min('created_at');
         if ($oldest && $minutes((int) $oldest) > self::MAX_MINUTES) {
-            $problems[] = 'Er wachten mails al langer dan ' . self::MAX_MINUTES . ' minuten in de wachtrij.';
+            $problems[] = 'Er wachten mails al langer dan '.self::MAX_MINUTES.' minuten in de wachtrij.';
         }
 
         $failed = DB::table('failed_jobs')->where('failed_at', '>=', now()->subDay())->count();
         if ($failed > 0) {
-            $problems[] = "{$failed} " . ($failed === 1 ? 'mail kon' : 'mails konden') . ' de afgelopen 24 uur niet worden verstuurd. Controleer de mailinstellingen (php artisan mail:test).';
+            $problems[] = "{$failed} ".($failed === 1 ? 'mail kon' : 'mails konden').' de afgelopen 24 uur niet worden verstuurd. Controleer de mailinstellingen (php artisan mail:test).';
         }
 
         return $problems;

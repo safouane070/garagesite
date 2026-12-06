@@ -2,16 +2,17 @@
 
 namespace App\Models;
 
+use App\Support\ImageOptimizer;
+use Database\Factories\CarImageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Support\ImageOptimizer;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CarImage extends Model
 {
-    /** @use HasFactory<\Database\Factories\CarImageFactory> */
+    /** @use HasFactory<CarImageFactory> */
     use HasFactory;
 
     protected $fillable = ['car_id', 'path', 'xs_path', 'thumb_path', 'md_path', 'width', 'height', 'is_primary', 'sort_order'];
@@ -73,11 +74,11 @@ class CarImage extends Model
         $set = [];
         foreach (ImageOptimizer::VARIANTS as $column => [$width]) {
             if ($this->{$column} && $column !== 'xs_path' && ($maxWidth === null || $width <= $maxWidth)) {
-                $set[] = Storage::disk('public')->url($this->{$column}) . " {$width}w";
+                $set[] = Storage::disk('public')->url($this->{$column})." {$width}w";
             }
         }
         if ($maxWidth === null || $this->width <= $maxWidth) {
-            $set[] = $this->url() . " {$this->width}w";
+            $set[] = $this->url()." {$this->width}w";
         }
 
         return $set === [] ? null : implode(', ', $set);

@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Enums\CarStatus;
+use App\Support\CarDescription;
+use App\Support\Equipment;
+use Database\Factories\CarFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,12 +15,14 @@ use Illuminate\Support\Str;
 
 class Car extends Model
 {
-    /** @use HasFactory<\Database\Factories\CarFactory> */
+    /** @use HasFactory<CarFactory> */
     use HasFactory;
 
     /** Toegestane keuzes — gedeeld door formulier én validatie. */
     public const FUEL_TYPES = ['Benzine', 'Diesel', 'Elektrisch', 'Hybride', 'LPG'];
+
     public const TRANSMISSIONS = ['Handgeschakeld', 'Automaat'];
+
     public const BODY_TYPES = ['Hatchback', 'Sedan', 'Stationwagen', 'SUV', 'Coupé', 'Cabrio', 'MPV'];
 
     /** Labels voor de losse spec-velden in het adminformulier. */
@@ -104,10 +109,10 @@ class Car extends Model
                 }
                 $label = preg_replace('/\s*\([^)]*\)$/', '', self::SPEC_FIELDS[$key]);
                 $out[$title][$label] = match ($key) {
-                    'nieuwprijs' => '€ ' . number_format((float) $value, 0, ',', '.'),
+                    'nieuwprijs' => '€ '.number_format((float) $value, 0, ',', '.'),
                     // Motorinhoud schrijft de branche altijd met één decimaal: "2,0 liter".
-                    'motorinhoud_l' => number_format((float) $value, 1, ',', '.') . $unit,
-                    default => self::formatSpec($value) . $unit,
+                    'motorinhoud_l' => number_format((float) $value, 1, ',', '.').$unit,
+                    default => self::formatSpec($value).$unit,
                 };
             }
         }
@@ -142,7 +147,7 @@ class Car extends Model
     {
         static::creating(function (Car $car) {
             if (empty($car->slug)) {
-                $base = $car->title() ?: ('auto ' . $car->year);
+                $base = $car->title() ?: ('auto '.$car->year);
                 $car->slug = static::makeUniqueSlug($base);
             }
         });
@@ -264,7 +269,7 @@ class Car extends Model
     /** Prijs als "€ 24.950". */
     public function formattedPrice(): string
     {
-        return '€ ' . number_format((float) $this->price, 0, ',', '.');
+        return '€ '.number_format((float) $this->price, 0, ',', '.');
     }
 
     /**
@@ -304,7 +309,7 @@ class Car extends Model
     {
         $c = config('brand.finance.lease');
 
-        return 'https://www.financiallease.nl/dealer/calculator?' . http_build_query([
+        return 'https://www.financiallease.nl/dealer/calculator?'.http_build_query([
             'calculator_id' => $c['calculator_id'],
             'voertuig' => 'p',
             'aanschafwaarde' => $this->leaseAmount(),
@@ -351,15 +356,15 @@ class Car extends Model
      */
     public function equipment(): array
     {
-        $all = \App\Support\Equipment::clean((array) $this->options);
+        $all = Equipment::clean((array) $this->options);
 
-        return ['highlights' => \App\Support\CarDescription::highlights($all), 'groups' => \App\Support\Equipment::groups($all), 'count' => count($all)];
+        return ['highlights' => CarDescription::highlights($all), 'groups' => Equipment::groups($all), 'count' => count($all)];
     }
 
     /** Kilometerstand als "84.500 km". */
     public function formattedMileage(): string
     {
-        return number_format($this->mileage, 0, ',', '.') . ' km';
+        return number_format($this->mileage, 0, ',', '.').' km';
     }
 
     /** Volledige titel: "BMW 320d M Sport". */

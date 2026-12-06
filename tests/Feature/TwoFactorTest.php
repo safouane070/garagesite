@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Support\Totp;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class TwoFactorTest extends TestCase
@@ -24,7 +25,7 @@ class TwoFactorTest extends TestCase
         $this->actingAs($user)->post(route('two-factor.confirm'), ['code' => $this->now($user)]);
         auth()->logout();
         $this->flushSession();
-        \Illuminate\Support\Facades\Cache::flush(); // bevestigingscode telt niet als "gebruikt" bij inloggen
+        Cache::flush(); // bevestigingscode telt niet als "gebruikt" bij inloggen
 
         return $user->fresh();
     }

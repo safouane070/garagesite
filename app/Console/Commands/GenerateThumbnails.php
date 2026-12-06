@@ -24,16 +24,17 @@ class GenerateThumbnails extends Command
         CarImage::whereNull('width')
             ->orWhere(fn ($q) => $q->whereNull('xs_path')->where('width', '>', $xs))
             ->chunkById(100, function ($images) use (&$done, &$skipped) {
-            foreach ($images as $image) {
-                $info = ImageOptimizer::describeStored($image->path);
-                if ($info === null) {
-                    $skipped++;
-                    continue;
+                foreach ($images as $image) {
+                    $info = ImageOptimizer::describeStored($image->path);
+                    if ($info === null) {
+                        $skipped++;
+
+                        continue;
+                    }
+                    $image->update($info);
+                    $done++;
                 }
-                $image->update($info);
-                $done++;
-            }
-        });
+            });
 
         $this->info("Klaar: {$done} foto's voorzien van miniatuur/afmetingen, {$skipped} overgeslagen (extern of onleesbaar).");
 

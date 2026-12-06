@@ -60,18 +60,18 @@ class CarDescription
             $car->transmission === 'Automaat' ? 'automaat' : 'handgeschakeld',
             $car->body_type ? mb_strtolower($car->body_type) : null,
             // De feed geeft soms "Zilver of Grijs": dat is een kleurgroep, geen kleur.
-            $color && $color !== 'Onbekend' ? 'kleur ' . mb_strtolower(str_ireplace(' of ', '/', $color)) : null,
+            $color && $color !== 'Onbekend' ? 'kleur '.mb_strtolower(str_ireplace(' of ', '/', $color)) : null,
         ]);
 
-        $title = trim($car->shortTitle() . ' ' . $car->cleanVariant());
+        $title = trim($car->shortTitle().' '.$car->cleanVariant());
         $zinnen = [
             "Deze {$title} uit {$car->year} heeft {$km} km op de teller.",
-            ucfirst(implode(', ', $kenmerken)) . '.',
+            ucfirst(implode(', ', $kenmerken)).'.',
         ];
 
         $options = self::highlights(Equipment::clean((array) $car->options));
         if ($options !== []) {
-            $zinnen[] = 'Uitgerust met onder meer ' . self::list($options) . '.';
+            $zinnen[] = 'Uitgerust met onder meer '.self::list($options).'.';
         }
 
         $zinnen[] = self::GENERATED_MARKER;
@@ -156,12 +156,12 @@ class CarDescription
         // System", "LED-koplampen", "BOSE") blijven zoals ze zijn.
         $items = array_map(
             fn ($o) => preg_match('/^\p{Lu}\p{Ll}/u', $o) && ! preg_match('/\s\p{Lu}/u', $o)
-                ? mb_strtolower(mb_substr($o, 0, 1)) . mb_substr($o, 1)
+                ? mb_strtolower(mb_substr($o, 0, 1)).mb_substr($o, 1)
                 : $o,
             $items
         );
         $last = array_pop($items);
 
-        return $items ? implode(', ', $items) . ' en ' . $last : $last;
+        return $items ? implode(', ', $items).' en '.$last : $last;
     }
 }

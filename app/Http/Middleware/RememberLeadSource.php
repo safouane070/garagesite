@@ -31,7 +31,7 @@ class RememberLeadSource
             && ! $request->is('admin*', 'login', 'dashboard', 'profile', '*.xml', '*.txt')) {
             $request->session()->put(self::KEY, [
                 'source' => self::channel($request),
-                'landing_page' => Str::limit('/' . ltrim($request->path(), '/'), 250, ''),
+                'landing_page' => Str::limit('/'.ltrim($request->path(), '/'), 250, ''),
             ]);
         }
 

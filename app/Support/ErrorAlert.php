@@ -21,12 +21,12 @@ class ErrorAlert
 
     public static function exception(Throwable $e): void
     {
-        $where = str_replace(base_path() . DIRECTORY_SEPARATOR, '', $e->getFile()) . ':' . $e->getLine();
+        $where = str_replace(base_path().DIRECTORY_SEPARATOR, '', $e->getFile()).':'.$e->getLine();
 
         self::send(
-            'Fout op de site: ' . class_basename($e),
-            $e->getMessage() . "\n\nLocatie: {$where}\nURL: " . (app()->runningInConsole() ? '(console)' : request()->fullUrl()),
-            get_class($e) . $where,
+            'Fout op de site: '.class_basename($e),
+            $e->getMessage()."\n\nLocatie: {$where}\nURL: ".(app()->runningInConsole() ? '(console)' : request()->fullUrl()),
+            get_class($e).$where,
         );
     }
 
@@ -39,7 +39,7 @@ class ErrorAlert
 
         try {
             // Cache::add slaagt alleen als de sleutel nog niet bestaat → demping.
-            if (! Cache::add('error-alert:' . md5($key ?? $subject), true, self::THROTTLE_SECONDS)) {
+            if (! Cache::add('error-alert:'.md5($key ?? $subject), true, self::THROTTLE_SECONDS)) {
                 return;
             }
             Mail::to($to)->send(new ErrorAlertMail($subject, $body));

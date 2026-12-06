@@ -73,18 +73,18 @@ class EnrichCars extends Command
         // Afgeremd of even een blokkadepagina: na een pauze nog één keer, drie keer zo traag,
         // zodat die auto's niet een dag zonder specs blijven.
         if ($unread !== []) {
-            $this->line(count($unread) . ' advertenties onleesbaar; na een pauze nog een keer, langzamer.');
+            $this->line(count($unread).' advertenties onleesbaar; na een pauze nog een keer, langzamer.');
             Sleep::for(self::RETRY_PAUSE_SECONDS)->seconds();
             $unread = $this->pass($unread, $cars, $stats, max($delay, 1000) * 3);
         }
         $stats['onleesbaar'] = count($unread);
 
-        $this->info(collect($stats)->map(fn ($n, $k) => "{$k}: {$n}")->join(' · ') . ' (' . count($paths) . ' advertenties)');
+        $this->info(collect($stats)->map(fn ($n, $k) => "{$k}: {$n}")->join(' · ').' ('.count($paths).' advertenties)');
 
         // Meer dan de helft onleesbaar: Marktplaats blokkeert ons of veranderde zijn pagina's.
         // Falen, zodat de geplande run de foutmail stuurt i.p.v. stil "gelukt".
         if ($todo !== [] && count($unread) / count($todo) > 0.5) {
-            $this->error(count($unread) . ' van de ' . count($todo) . ' advertenties bleven onleesbaar: Marktplaats blokkeert of veranderde zijn pagina-opbouw.');
+            $this->error(count($unread).' van de '.count($todo).' advertenties bleven onleesbaar: Marktplaats blokkeert of veranderde zijn pagina-opbouw.');
 
             return self::FAILURE;
         }
@@ -107,6 +107,7 @@ class EnrichCars extends Command
             $stats['gelezen']++;
             if ($listing === null) {
                 $unread[] = $path;
+
                 continue;
             }
 
@@ -114,6 +115,7 @@ class EnrichCars extends Command
             $car = $cars->firstWhere('marktplaats_id', $id) ?? $this->match($cars->whereNull('marktplaats_id'), $listing);
             if (! $car) {
                 $stats['geen match']++;
+
                 continue;
             }
 

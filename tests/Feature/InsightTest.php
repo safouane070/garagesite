@@ -76,7 +76,7 @@ class InsightTest extends TestCase
     public function test_only_generic_descriptions_are_replaceable(): void
     {
         $this->assertTrue(CarDescription::isReplaceable(null));
-        $this->assertTrue(CarDescription::isReplaceable('X uit 2020. ' . CarDescription::LEGACY_MARKER));
+        $this->assertTrue(CarDescription::isReplaceable('X uit 2020. '.CarDescription::LEGACY_MARKER));
         $this->assertFalse(CarDescription::isReplaceable('Door de beheerder zelf geschreven tekst.'));
     }
 }

@@ -48,14 +48,14 @@ class PublicUxTest extends TestCase
         $html = $this->get(route('cars.show', $car))->assertOk()->getContent();
 
         // Eerste foto staat in de HTML (niet pas na JavaScript).
-        $this->assertStringContainsString('src="' . $car->images->first()->url() . '"', $html);
+        $this->assertStringContainsString('src="'.$car->images->first()->url().'"', $html);
         $this->assertStringContainsString('fetchpriority="high"', $html);
 
         // De apostrof in de titel breekt de JS-expressie niet meer.
         // Oude, kapotte vorm: HTML-escaping in een JS-string ("Men&#039;s" breekt de expressie).
         $this->assertStringNotContainsString("Men&#039;s Edition · foto '", $html);
         // Veilige vorm: JSON-ge-escapete apostrof binnen de JS-string van :alt.
-        $this->assertMatchesRegularExpression('/:alt="\'[^"]*Men' . preg_quote(chr(92)) . 'u0027s Edition/', $html);
+        $this->assertMatchesRegularExpression('/:alt="\'[^"]*Men'.preg_quote(chr(92)).'u0027s Edition/', $html);
     }
 
     public function test_detail_page_offers_prefilled_whatsapp_and_keeps_paragraphs(): void
@@ -63,7 +63,7 @@ class PublicUxTest extends TestCase
         $car = $this->carWithPhoto(['description' => "Alinea één.\n\nAlinea twee."]);
 
         $this->get(route('cars.show', $car))
-            ->assertSee('wa.me/' . config('brand.contact.whatsapp') . '?text=', false)
+            ->assertSee('wa.me/'.config('brand.contact.whatsapp').'?text=', false)
             ->assertSee('whitespace-pre-line', false)
             ->assertSee('href="#contact"', false);
     }
@@ -75,7 +75,7 @@ class PublicUxTest extends TestCase
 
         $this->from(route('cars.show', $car))
             ->post(route('leads.store'), ['type' => 'vraag', 'name' => '', 'email' => 'x'])
-            ->assertRedirect(route('cars.show', $car) . '#contact');
+            ->assertRedirect(route('cars.show', $car).'#contact');
     }
 
     /** Verwijder-bevestiging in het beheer blijft werken met een apostrof in de titel. */
@@ -85,8 +85,8 @@ class PublicUxTest extends TestCase
 
         $html = $this->actingAs(User::factory()->create())->get(route('admin.dashboard'))->getContent();
 
-        $this->assertStringNotContainsString("Men&#039;s Edition” definitief", $html);
-        $this->assertMatchesRegularExpression('/confirm\(\'[^)]*Men' . preg_quote(chr(92)) . 'u0027s Edition/', $html);
+        $this->assertStringNotContainsString('Men&#039;s Edition” definitief', $html);
+        $this->assertMatchesRegularExpression('/confirm\(\'[^)]*Men'.preg_quote(chr(92)).'u0027s Edition/', $html);
     }
 
     /** Geen monospace-kostuum voor klanten: openingstijden en fototeller in de gewone letter (tabular). */

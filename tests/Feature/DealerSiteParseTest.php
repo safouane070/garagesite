@@ -29,7 +29,7 @@ class DealerSiteParseTest extends TestCase
             $html .= "<span id=\"span-375-134\" class=\"ct-span\" >{$v['price']}</span>";
         }
 
-        return $html . '</body></html>';
+        return $html.'</body></html>';
     }
 
     public static function brokenPages(): array

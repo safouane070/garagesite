@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\ErrorAlertMail;
 use App\Support\ErrorAlert;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
@@ -75,7 +76,7 @@ class SafetyNetTest extends TestCase
     public function test_failed_scheduled_sync_alerts_the_admin(): void
     {
         config(['app.env' => 'production']);
-        $event = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())
+        $event = collect(app(Schedule::class)->events())
             ->first(fn ($e) => str_contains($e->command ?? '', 'cars:sync'));
 
         $this->assertNotNull($event, 'cars:sync staat niet ingepland');

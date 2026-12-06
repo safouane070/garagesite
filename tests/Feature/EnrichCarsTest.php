@@ -27,7 +27,7 @@ class EnrichCarsTest extends TestCase
             )]]],
         ]];
 
-        return '<html><script>window.__CONFIG__ = ' . json_encode($config) . ';</script></html>';
+        return '<html><script>window.__CONFIG__ = '.json_encode($config).';</script></html>';
     }
 
     private function tiguan(array $extra = []): array

@@ -23,19 +23,17 @@ class LeadReceived extends Mailable implements ShouldQueue
 
     public array $backoff = [60, 300];
 
-    public function __construct(public Lead $lead)
-    {
-    }
+    public function __construct(public Lead $lead) {}
 
     public function envelope(): Envelope
     {
         $subject = $this->lead->typeLabel();
         if ($this->lead->car) {
-            $subject .= ' — ' . $this->lead->car->title();
+            $subject .= ' — '.$this->lead->car->title();
         }
 
         return new Envelope(
-            subject: 'Nieuwe aanvraag: ' . $subject,
+            subject: 'Nieuwe aanvraag: '.$subject,
             // Zo kan de zaak direct op de klant reageren met "Beantwoorden".
             replyTo: [new Address($this->lead->email, $this->lead->name)],
         );

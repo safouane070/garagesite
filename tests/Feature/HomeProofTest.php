@@ -48,6 +48,6 @@ class HomeProofTest extends TestCase
         $car = Car::factory()->create(['status' => CarStatus::Available, 'price' => 30000, 'mileage' => 40000, 'is_featured' => false]);
 
         $html = $this->get('/')->assertOk()->assertSee('Net binnengereden')->getContent();
-        $this->assertSame(1, substr_count($html, 'href="' . route('cars.show', $car) . '"'));
+        $this->assertSame(1, substr_count($html, 'href="'.route('cars.show', $car).'"'));
     }
 }

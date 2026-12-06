@@ -5,10 +5,10 @@ namespace App\Mail;
 use App\Models\Lead;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 /**
@@ -25,14 +25,12 @@ class LeadConfirmation extends Mailable implements ShouldQueue
 
     public array $backoff = [60, 300];
 
-    public function __construct(public Lead $lead)
-    {
-    }
+    public function __construct(public Lead $lead) {}
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'We hebben je aanvraag ontvangen — ' . config('app.name'),
+            subject: 'We hebben je aanvraag ontvangen — '.config('app.name'),
             replyTo: [new Address(config('brand.contact.email'), config('app.name'))],
         );
     }

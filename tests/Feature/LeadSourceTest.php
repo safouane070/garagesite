@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\Reviews;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Inzicht: welke kanalen en pagina's leveren aanvragen op. */
@@ -33,10 +34,10 @@ class LeadSourceTest extends TestCase
         $this->submit('/contact');
 
         $lead = Lead::sole();
-        $this->assertSame(['Google', '/aanbod/' . $car->slug, '/contact'], [$lead->source, $lead->landing_page, $lead->form_page]);
+        $this->assertSame(['Google', '/aanbod/'.$car->slug, '/contact'], [$lead->source, $lead->landing_page, $lead->form_page]);
 
         $this->actingAs(User::factory()->create())->get(route('admin.leads.index'))
-            ->assertSee('Via Google · binnen op /aanbod/' . $car->slug . ' · formulier op /contact')
+            ->assertSee('Via Google · binnen op /aanbod/'.$car->slug.' · formulier op /contact')
             ->assertSee('Herkomst · laatste 90 dagen');
     }
 
@@ -68,8 +69,8 @@ class LeadSourceTest extends TestCase
 
     public function test_hidden_review_is_not_shown_even_when_fetched_again(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('local');
-        \Illuminate\Support\Facades\Storage::put(Reviews::CACHE, json_encode([
+        Storage::fake('local');
+        Storage::put(Reviews::CACHE, json_encode([
             ['name' => 'Gemeente Den haag', 'rating' => 5, 'text' => 'G63 gekocht'],
             ['name' => 'Echte Klant', 'rating' => 5, 'text' => 'Top'],
         ]));

@@ -37,7 +37,7 @@ class StoreLeadRequest extends FormRequest
      */
     protected function getRedirectUrl(): string
     {
-        return url()->previous() . '#contact';
+        return url()->previous().'#contact';
     }
 
     public function attributes(): array
