@@ -113,7 +113,7 @@ php artisan serve
 php artisan test
 ```
 
-De suite bestaat uit 125 PHPUnit-tests (24 testbestanden in `tests/Feature` en `tests/Unit`) en draait op een SQLite-database in het geheugen: je hebt er geen MySQL voor nodig. GitHub Actions draait ze bij elke push en pull request, samen met de productie-build (`.github/workflows/tests.yml`).
+De suite bestaat uit 240 PHPUnit-tests (42 testbestanden in `tests/Feature` en `tests/Unit`) en draait op een SQLite-database in het geheugen: je hebt er geen MySQL voor nodig. GitHub Actions draait ze bij elke push en pull request, samen met de productie-build (`.github/workflows/tests.yml`).
 
 Wat er onder andere wordt getest:
 
