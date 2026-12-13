@@ -6,9 +6,9 @@ Een complete autogarage-website gebouwd met **Laravel 13**, **MySQL/MariaDB**, *
 
 ---
 
-## Screenshot
+**Live demo:** [garagesite-demo.onrender.com](https://garagesite-demo.onrender.com) · **Video:** [demo.mp4](docs/demo.mp4) (homepage, aanbod filteren, detailpagina met foto's en aanvraagformulier)
 
-![Autobedrijf Rijswijk — homepage](docs/screenshot-home.png)
+![Autobedrijf Rijswijk — homepage en aanbod](docs/demo.gif)
 
 ---
 
