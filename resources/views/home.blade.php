@@ -12,9 +12,19 @@
         {{-- Mobiel blijft de volledige breedte van de foto zichtbaar. De vaste verhouding
              houdt de rij auto's vrij van de kop en de fade begint onder de bumpers. --}}
         <div class="relative aspect-[16/10] shrink-0 [mask-image:linear-gradient(to_bottom,#000_80%,transparent)] sm:absolute sm:inset-0 sm:aspect-auto sm:[mask-image:none]">
+            @php
+                $heroSet = fn (string $type) => collect([640 => '-640', 960 => '-960', 1280 => '-1280', 1600 => ''])
+                    ->map(fn ($suffix, $w) => asset("images/hero-showroom{$suffix}.{$type}") . " {$w}w")->implode(', ');
+                // 67vw: op een telefoon (3x-scherm) is ±2x scherpte genoeg en scheelt het de helft aan data.
+                $heroSizes = '(min-width: 640px) max(100vw, 90vh), 67vw';
+            @endphp
+            <picture>
+            <source type="image/avif" srcset="{{ $heroSet('avif') }}" sizes="{{ $heroSizes }}">
             <img src="{{ asset('images/hero-showroom.webp') }}" alt="Wagenpark van {{ config('app.name') }}"
+                 srcset="{{ $heroSet('webp') }}" sizes="{{ $heroSizes }}"
                  width="1600" height="1600" fetchpriority="high" decoding="async"
                  class="absolute inset-0 h-full w-full object-cover object-[50%_62%] sm:object-center">
+            </picture>
             {{-- Lichte overlay: alleen onderin/links donker voor tekst, boven blijft de foto helder --}}
             <div class="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-ink via-ink/40 to-ink/5 sm:block"></div>
             <div class="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-ink/55 via-transparent to-transparent sm:block"></div>

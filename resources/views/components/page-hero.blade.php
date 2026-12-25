@@ -16,9 +16,19 @@
         </div>
         @if ($image)
             <div class="lg:col-span-6">
-                <img src="{{ asset($image) }}" alt="{{ $alt }}" width="1000" height="750" fetchpriority="high" decoding="async"
+                {{-- Naast elke foto (naam.webp) staan naam-800.webp en dezelfde twee als .avif (kleiner, voor
+                     browsers die dat kennen). 67vw: ±2x scherpte is op een telefoon genoeg. --}}
+                @php
+                    $base = asset(\Illuminate\Support\Str::beforeLast($image, '.webp'));
+                    $sizes = '(min-width: 1024px) 36rem, 67vw';
+                @endphp
+                <picture>
+                <source type="image/avif" srcset="{{ $base }}-800.avif 800w, {{ $base }}.avif 1000w" sizes="{{ $sizes }}">
+                <img src="{{ $base }}.webp" srcset="{{ $base }}-800.webp 800w, {{ $base }}.webp 1000w" sizes="{{ $sizes }}"
+                     alt="{{ $alt }}" width="1000" height="750" fetchpriority="high" decoding="async"
                      style="object-position: {{ $position }}"
                      class="photo-fx aspect-[4/3] w-full rounded-[4px] object-cover shadow-[0_24px_60px_-28px_rgba(0,0,0,0.85)]">
+                </picture>
             </div>
         @endif
     </div>

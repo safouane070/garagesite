@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\CarStatus;
 use App\Models\Car;
+use App\Support\CarGrid;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +12,9 @@ use Illuminate\View\View;
 
 class CarController extends Controller
 {
+    /** Zoveel kaarten toont het aanbod per keer; de rest komt via "Toon meer auto's". */
+    private const PER_PAGE = 24;
+
     /** Crawlers en link-previews (WhatsApp, Facebook, …) zijn geen bezoekers. */
     private const BOTS = '/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|curl|wget|python|headless/i';
 
@@ -24,6 +28,7 @@ class CarController extends Controller
         // Verkochte auto's horen niet in het actuele aanbod (wel in de
         // "met trots verkocht"-showcase op de homepage).
         $cars = Car::query()
+            ->select(Car::CARD_COLUMNS)
             ->where('status', '!=', CarStatus::Sold->value)
             ->with('primaryImage')
             ->orderByDesc('is_featured')
@@ -49,6 +54,8 @@ class CarController extends Controller
 
         return view('cars.index', [
             'cars' => $cars,
+            'grid' => CarGrid::html($cars, self::PER_PAGE),
+            'perPage' => self::PER_PAGE,
             'brands' => $brands,
             'fuelTypes' => $fuelTypes,
             'bodyTypes' => $bodyTypes,

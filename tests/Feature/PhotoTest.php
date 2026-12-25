@@ -57,13 +57,13 @@ class PhotoTest extends TestCase
 
         $image = $car->images()->first();
         $this->assertSame([1600, 1200], [$image->width, $image->height]);
-        foreach (['xs_path' => 240, 'thumb_path' => 640, 'md_path' => 1024] as $column => $width) {
+        foreach (['xs_path' => 240, 'sm_path' => 400, 'thumb_path' => 640, 'md_path' => 1024] as $column => $width) {
             [$w] = getimagesizefromstring(Storage::disk('public')->get($image->{$column}));
             $this->assertSame($width, $w, $column);
         }
 
         // Kaart stopt bij 1024: ook een iPhone (3×) pakt dan niet het origineel van ~300 KB.
-        $card = $image->thumbUrl().' 640w, '.Storage::disk('public')->url($image->md_path).' 1024w';
+        $card = Storage::disk('public')->url($image->sm_path).' 400w, '.$image->thumbUrl().' 640w, '.Storage::disk('public')->url($image->md_path).' 1024w';
         $this->get(route('cars.index'))
             ->assertSee('srcset="'.$card.'"', false)
             ->assertDontSee($image->url().' 1600w', false)
@@ -72,7 +72,7 @@ class PhotoTest extends TestCase
         $this->assertStringEndsWith($image->url().' 1600w', $image->srcset());
 
         // Verwijderen ruimt alle maten op.
-        $paths = [$image->path, $image->xs_path, $image->thumb_path, $image->md_path];
+        $paths = [$image->path, $image->xs_path, $image->sm_path, $image->thumb_path, $image->md_path];
         $image->deleteFiles();
         foreach ($paths as $p) {
             Storage::disk('public')->assertMissing($p);

@@ -67,6 +67,7 @@ de verkopen: na 60 dagen verkocht blijft alleen de omslagfoto. 3 GB of meer is r
 **PHP-instellingen** (anders falen foto-uploads vanaf een telefoon):
 - [ ] `upload_max_filesize` ≥ 16M, `post_max_size` ≥ 64M, `memory_limit` ≥ 256M
 - [ ] extensies `gd` en `exif` aan
+- [ ] `opcache` aan (scheelt het meest in laadtijd: PHP vertaalt de code dan niet bij elk bezoek opnieuw)
 
 ## 3. Mail via Google Workspace
 De mail van de zaak zit al bij Google en SPF staat Google al toe — dus via Google versturen:
@@ -100,6 +101,7 @@ De mail van de zaak zit al bij Google en SPF staat Google al toe — dus via Goo
 ```bash
 php artisan migrate --force
 php artisan storage:link
+php artisan images:thumbs        # alleen bij een update: bestaande foto's krijgen nieuwe maten (400 px)
 php artisan db:seed --force      # lege database: alleen het beheeraccount
 php artisan reviews:fetch        # reviews + actuele Google-score
 php artisan cars:sync --dry-run  # alleen bij keuze A: eerst kijken

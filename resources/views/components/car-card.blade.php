@@ -1,5 +1,7 @@
-{{-- priority: eerste kaart bovenaan de pagina (de grootste zichtbare foto, LCP) meteen laden. --}}
-@props(['car', 'priority' => false])
+{{-- priority: eerste kaart bovenaan de pagina (de grootste zichtbare foto, LCP) meteen laden.
+     eager: ook op het eerste scherm; niet wachten tot de browser de pagina heeft ingedeeld. --}}
+{{-- later: kaart voorbij de eerste pagina; de aanbodfilter (car-catalog.js) toont hem wanneer nodig. --}}
+@props(['car', 'priority' => false, 'eager' => false, 'later' => false])
 
 @php
     use App\Enums\CarStatus;
@@ -14,6 +16,7 @@
      per scherm i.p.v. 1. Vanaf sm de gewone kaart met de foto boven. --}}
 <a href="{{ route('cars.show', $car) }}"
    data-car
+   @if ($later) style="display:none" @endif
    data-name="{{ $searchKey }}"
    data-brand="{{ $car->brand }}"
    data-fuel="{{ $car->fuel_type }}"
@@ -30,12 +33,13 @@
     {{-- Foto --}}
     <div class="relative aspect-[4/3] overflow-hidden rounded-[4px] bg-graphite-800">
         @if ($cover)
-            {{-- Miniatuur; de browser pakt zelf de grote foto op een scherp scherm. --}}
+            {{-- Miniatuur; de browser pakt zelf de grote foto op een scherp scherm. 30vw (echt: ±38vw):
+                 dan neemt een 3x-telefoon de 400 px-foto (ruim 2x scherpte) en niet de 640 px. --}}
             <img src="{{ $cover->thumbUrl() }}"
-                 @if ($srcset = $cover->srcset(1024)) srcset="{{ $srcset }}" sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 42vw" @endif
+                 @if ($srcset = $cover->srcset(1024)) srcset="{{ $srcset }}" sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 30vw" @endif
                  @if ($cover->width) width="{{ $cover->width }}" height="{{ $cover->height }}" @endif
                  alt="{{ $car->title() }} · {{ $car->year }}, {{ $car->color }}"
-                 @if ($priority) fetchpriority="high" @else loading="lazy" @endif decoding="async"
+                 @if ($priority) fetchpriority="high" @elseif (! $eager) loading="lazy" @endif decoding="async"
                  class="photo-fx h-full w-full object-cover group-hover:scale-[1.02] {{ $isSold ? 'opacity-60 saturate-[0.4]' : '' }}">
         @else
             <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-cream/25">

@@ -15,7 +15,7 @@ class CarImage extends Model
     /** @use HasFactory<CarImageFactory> */
     use HasFactory;
 
-    protected $fillable = ['car_id', 'path', 'xs_path', 'thumb_path', 'md_path', 'width', 'height', 'is_primary', 'sort_order'];
+    protected $fillable = ['car_id', 'path', 'xs_path', 'sm_path', 'thumb_path', 'md_path', 'width', 'height', 'is_primary', 'sort_order'];
 
     protected function casts(): array
     {

@@ -132,6 +132,16 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-hairline">
+                        {{-- Eén keer opbouwen: per rij opnieuw zijn dat bij 140 auto's honderden componenten. --}}
+                        @php
+                            $icon = fn (string $name, string $class) => view('components.icon', ['name' => $name, 'attributes' => new \Illuminate\View\ComponentAttributeBag(['class' => $class])])->render();
+                            $icons = [
+                                'chevron-down' => $icon('chevron-down', 'pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cream/65'),
+                                'arrow-up-right' => $icon('arrow-up-right', 'h-4 w-4'),
+                                'pencil' => $icon('pencil', 'h-4 w-4'),
+                                'trash' => $icon('trash', 'h-4 w-4'),
+                            ];
+                        @endphp
                         @foreach ($cars as $car)
                             <tr data-search="{{ $car->searchText() }}" data-status="{{ $car->status->value }}"
                                 x-show="match($el.dataset.search, $el.dataset.status)"
@@ -166,7 +176,7 @@
                                                     <option value="{{ $status->value }}" @selected($car->status === $status)>{{ $status->label() }}</option>
                                                 @endforeach
                                             </select>
-                                            <x-icon name="chevron-down" class="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-cream/65" />
+                                            {!! $icons['chevron-down'] !!}
                                         </div>
                                     </form>
                                 </td>
@@ -179,11 +189,11 @@
                                     <div class="flex items-center justify-end gap-1">
                                         <a href="{{ route('cars.show', $car) }}" target="_blank" rel="noopener"
                                            class="flex h-8 w-8 items-center justify-center rounded-[3px] text-cream/65 transition hover:bg-white/5 hover:text-cream" title="Bekijk op site" aria-label="{{ $car->title() }} bekijken op de site">
-                                            <x-icon name="arrow-up-right" class="h-4 w-4" />
+                                            {!! $icons['arrow-up-right'] !!}
                                         </a>
                                         <a href="{{ route('admin.cars.edit', $car) }}"
                                            class="flex h-8 w-8 items-center justify-center rounded-[3px] text-cream/65 transition hover:bg-white/5 hover:text-brass-300" title="Bewerken" aria-label="{{ $car->title() }} bewerken">
-                                            <x-icon name="pencil" class="h-4 w-4" />
+                                            {!! $icons['pencil'] !!}
                                         </a>
                                         <form method="POST" action="{{ route('admin.cars.destroy', $car) }}"
                                               onsubmit="return confirm({{ \Illuminate\Support\Js::from('“' . $car->title() . '” definitief verwijderen?'
@@ -191,7 +201,7 @@
                                             @csrf @method('DELETE')
                                             <button type="submit" title="Verwijderen" aria-label="{{ $car->title() }} verwijderen"
                                                     class="flex h-8 w-8 items-center justify-center rounded-[3px] text-cream/65 transition hover:bg-rose-500/10 hover:text-rose-300">
-                                                <x-icon name="trash" class="h-4 w-4" />
+                                                {!! $icons['trash'] !!}
                                             </button>
                                         </form>
                                     </div>

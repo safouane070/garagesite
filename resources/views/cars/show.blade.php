@@ -9,7 +9,7 @@
         $car->title(), $car->year, $car->formattedMileage(),
         $car->fuel_type, $car->transmission, config('app.name'), $car->formattedPrice()
     ));
-    $ogImage = $car->primaryImage?->url();
+    $ogImage = $images->first()?->url();
     $forSale = $car->status !== \App\Enums\CarStatus::Sold;
     $whatsappText = 'Hallo, ik heb interesse in de ' . $car->title() . ' (' . $car->formattedPrice() . '): ' . route('cars.show', $car);
 
@@ -77,7 +77,8 @@
                     {{-- srcset: een telefoon laadt de 1024 px-versie i.p.v. de 2000 px-foto. --}}
                     <img src="{{ $images->first()->url() }}" alt="{{ $car->title() }} · foto 1"
                          @if ($images->first()->srcset()) srcset="{{ $images->first()->srcset() }}" @endif
-                         sizes="(min-width: 1024px) 58vw, calc(100vw - 2rem)"
+                         {{-- 67vw: ±2x scherpte is op een 3x-telefoon genoeg; anders kiest hij toch de 2000 px-foto. --}}
+                         sizes="(min-width: 1024px) 58vw, 67vw"
                          :src="current" :srcset="srcsets[i] || ''" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (i + 1)"
                          fetchpriority="high" decoding="async" @click="open()"
                          class="photo-fx h-full w-full cursor-zoom-in object-cover">
@@ -131,7 +132,8 @@
                             </button>
                         </div>
                         <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6" @click.self="close()">
-                            <img :src="current" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (i + 1)"
+                            {{-- Pas laden bij openen: anders haalt elke bezoeker de 2000 px-foto dubbel op. --}}
+                            <img :src="full && current" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (i + 1)"
                                  class="max-h-full max-w-full select-none object-contain">
                             <template x-if="images.length > 1">
                                 <div>

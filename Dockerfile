@@ -20,6 +20,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && sed -ri 's!AllowOverride None!AllowOverride All!g' /etc/apache2/apache2.conf \
     && rm -rf /var/lib/apt/lists/*
 
+# OPcache staat in dit image al aan. De code in de container verandert nooit, dus niet steeds op
+# wijzigingen controleren; en ruimte voor alle bestanden van Laravel.
+RUN { \
+        echo 'opcache.memory_consumption=128'; \
+        echo 'opcache.max_accelerated_files=20000'; \
+        echo 'opcache.validate_timestamps=0'; \
+    } > /usr/local/etc/php/conf.d/opcache-prod.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
@@ -37,6 +45,9 @@ ENV APP_ENV=staging \
     TRUSTED_PROXIES=* \
     DB_CONNECTION=sqlite \
     DB_DATABASE=/var/www/html/database/database.sqlite \
+    DB_JOURNAL_MODE=WAL \
+    DB_BUSY_TIMEOUT=5000 \
+    DB_SYNCHRONOUS=NORMAL \
     QUEUE_CONNECTION=sync \
     MAIL_MAILER=log \
     LOG_CHANNEL=stderr \

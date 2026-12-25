@@ -242,5 +242,16 @@
 
     {{-- Zwevende WhatsApp-knop, site-breed --}}
     <x-whatsapp-button floating :text="$whatsappText" @class(['max-lg:hidden' => $actionBar]) />
+
+    {{-- Pagina's alvast ophalen zodra iemand een link aanwijst: doorklikken voelt dan direct. Bewust
+         zonder de autopagina's: die tellen weergaven, en vooraf laden is geen bezoek. --}}
+    <script type="speculationrules">
+        {!! json_encode(['prefetch' => [[
+            'where' => ['href_matches' => array_map(fn ($name) => route($name, absolute: false), [
+                'home', 'cars.index', 'diensten', 'financial-lease', 'vw-specialist', 'over-ons', 'contact',
+            ])],
+            'eagerness' => 'moderate',
+        ]]], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
+    </script>
 </body>
 </html>

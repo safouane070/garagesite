@@ -3,8 +3,12 @@
         priceMin: {{ $priceMin }}, priceMax: {{ $priceMax }},
         yearMin: {{ $yearMin }}, yearMax: {{ $yearMax }},
         brand: @js($initialBrand), fuel: @js($initialFuel), body: @js($initialBody),
-        total: {{ $cars->count() }}
-     })" x-init="init()">
+        total: {{ $cars->count() }}, perPage: {{ $perPage }}
+     })">
+    @push('head')
+        {{-- Zonder JavaScript is er geen "Toon meer"-knop: dan alle kaarten tonen. --}}
+        <noscript><style>[data-car]{display:grid!important}@media(min-width:640px){[data-car]{display:block!important}}</style></noscript>
+    @endpush
 
     {{-- Paginakop --}}
     <section class="border-b border-hairline">
@@ -21,8 +25,9 @@
             {{-- Live telling als fijne meta-regel, geen los "hero-getal" --}}
             <div class="mt-3 flex items-center gap-3 text-sm text-cream/70 sm:mt-4">
                 <span class="inline-flex items-baseline gap-1.5">
-                    <span class="text-lg font-bold text-cream tabular" x-text="count"></span>
-                    <span x-text="count === 1 ? 'auto' : 'auto\'s'"></span>
+                    {{-- Tekst staat al in de HTML: anders verspringt de pagina zodra Alpine start. --}}
+                    <span class="text-lg font-bold text-cream tabular" x-text="count">{{ $cars->count() }}</span>
+                    <span x-text="count === 1 ? 'auto' : 'auto\'s'">{{ $cars->count() === 1 ? 'auto' : "auto's" }}</span>
                 </span>
                 <span class="h-1 w-1 rounded-full bg-brass-500"></span>
                 <span x-show="!hasActiveFilters">op voorraad</span>
@@ -34,7 +39,7 @@
     {{-- Mobiele actiebalk (sticky) --}}
     <div class="sticky top-[4.5rem] z-30 border-b border-hairline bg-ink/85 backdrop-blur-lg lg:hidden">
         <div class="container-x flex items-center gap-3 py-3">
-            <button @click="drawerOpen=true" type="button" class="btn btn-outline shrink-0 gap-1 px-3">
+            <button @click="openDrawer()" type="button" class="btn btn-outline shrink-0 gap-1 px-3">
                 <x-icon name="sliders" class="h-4 w-4" /> Filters
                 <span x-show="activeCount>0" x-text="activeCount"
                       class="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brass-500 px-1 text-[0.7rem] font-bold text-cream"></span>
@@ -86,10 +91,9 @@
 
             {{-- Grid met alle kaarten (Alpine toont/sorteert client-side) --}}
             <h2 class="sr-only">Occasions</h2>
-            <div x-ref="grid" class="grid gap-y-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 xl:grid-cols-3">
-                @foreach ($cars as $car)
-                    <x-car-card :car="$car" :priority="$loop->first" />
-                @endforeach
+            {{-- x-ignore: de kaarten hebben zelf geen Alpine; zo hoeft Alpine er niet 2000 elementen af te lopen. --}}
+            <div x-ignore data-car-grid class="grid gap-y-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 xl:grid-cols-3">
+                {!! $grid !!}
             </div>
 
             <div x-show="remaining > 0" x-cloak class="mt-10 flex justify-center">
@@ -114,6 +118,8 @@
     </div>
 
     {{-- Mobiele filter-drawer (bottom sheet) --}}
+    {{-- Pas opbouwen bij de eerste keer openen: scheelt een telefoon een heel tweede filterpaneel bij het laden. --}}
+    <template x-if="drawerReady">
     <div x-show="drawerOpen" x-cloak class="fixed inset-0 z-50 lg:hidden" @keydown.escape.window="drawerOpen=false">
         <div x-show="drawerOpen" x-transition:enter="transition-opacity ease-out duration-200"
              x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
@@ -144,5 +150,6 @@
             </div>
         </div>
     </div>
+    </template>
 </div>
 </x-layouts.public>

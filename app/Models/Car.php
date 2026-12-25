@@ -25,6 +25,12 @@ class Car extends Model
 
     public const BODY_TYPES = ['Hatchback', 'Sedan', 'Stationwagen', 'SUV', 'Coupé', 'Cabrio', 'MPV'];
 
+    /** Wat <x-car-card> nodig heeft; zonder de zware velden (specs, opties, beschrijving). */
+    public const CARD_COLUMNS = [
+        'id', 'slug', 'brand', 'model', 'variant', 'year', 'price', 'mileage', 'fuel_type', 'transmission',
+        'color', 'body_type', 'status', 'is_featured', 'vat_deductible', 'created_at',
+    ];
+
     /** Labels voor de losse spec-velden in het adminformulier. */
     public const SPEC_FIELDS = [
         'vermogen_pk' => 'Vermogen (pk)',
@@ -242,12 +248,16 @@ class Car extends Model
         return $this->hasMany(Lead::class);
     }
 
-    /** De omslagfoto: de primaire foto, anders de eerste. */
+    /**
+     * De omslagfoto: de primaire foto, anders de eerste. limit(1) geldt per auto: zonder
+     * die grens laadt with('primaryImage') álle foto's van alle auto's (±1700 i.p.v. ±140).
+     */
     public function primaryImage(): HasOne
     {
         return $this->hasOne(CarImage::class)
             ->orderByDesc('is_primary')
-            ->orderBy('sort_order');
+            ->orderBy('sort_order')
+            ->limit(1);
     }
 
     // ----- Query scopes (herbruikbare filterlogica) -----------------------

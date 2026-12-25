@@ -53,7 +53,7 @@ class ImageOptimizer
     /**
      * Miniatuur + afmetingen voor een al opgeslagen foto (bestaande voorraad).
      *
-     * @return array{xs_path:?string,thumb_path:?string,md_path:?string,width:int,height:int}|null
+     * @return array{xs_path:?string,sm_path:?string,thumb_path:?string,md_path:?string,width:int,height:int}|null
      */
     public static function describeStored(string $path): ?array
     {
@@ -77,11 +77,12 @@ class ImageOptimizer
      */
     public const VARIANTS = [
         'xs_path' => [240, 'xs'],
+        'sm_path' => [400, 'sm'], // kaartjes op telefoon en gewoon scherm
         'thumb_path' => [self::THUMB_WIDTH, 'thumbs'],
         'md_path' => [1024, 'md'],
     ];
 
-    /** @return array{xs_path:?string,thumb_path:?string,md_path:?string,width:int,height:int} */
+    /** @return array{xs_path:?string,sm_path:?string,thumb_path:?string,md_path:?string,width:int,height:int} */
     private static function thumbnail(\GdImage $image, string $dir, string $name): array
     {
         $w = imagesx($image);

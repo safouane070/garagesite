@@ -1,8 +1,3 @@
-// Fonts zelf gehost (AVG: geen bezoekers-IP's naar Google, en sneller).
-import '@fontsource-variable/inter';
-import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/jetbrains-mono';
-
 import Alpine from 'alpinejs';
 import carCatalog from './components/car-catalog';
 import counter from './components/counter';
