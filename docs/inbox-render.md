@@ -19,6 +19,12 @@ en krijgen ook geen persoonsgegevens van aanvragen aangeboden.
 - Render Free Postgres verloopt na 30 dagen. Exporteer de database vóór de vervaldatum
   als de aanvragen bewaard moeten blijven. Zonder handmatige upgrade verwijdert Render hem.
 
+Is Postgres bij het opstarten onbereikbaar, dan draait de site op de voorraad uit de
+build (SQLite). De site blijft zo online, maar aanvragen verdwijnen dan bij een herstart
+en het beheeraccount komt uit `ADMIN_EMAIL`/`ADMIN_PASSWORD`. De Render-logs melden dit
+met "LET OP". Herstel: maak een nieuwe database, zet de nieuwe `DB_URL` in de webservice
+en deploy opnieuw.
+
 De webservice gebruikt `DB_CONNECTION=pgsql`, `DB_URL` (interne Render-URL),
 `DB_SSLMODE=require` en een vaste `APP_KEY`. Geheimen staan alleen in Render,
 niet in deze repository.

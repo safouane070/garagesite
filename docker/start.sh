@@ -14,6 +14,27 @@ fi
 # Render zet het publieke adres in RENDER_EXTERNAL_URL (links in sitemap/mails).
 export APP_URL="${APP_URL:-$RENDER_EXTERNAL_URL}"
 
+# Gratis Render Postgres verloopt na 30 dagen. Zonder deze terugval start de site dan niet meer
+# (storing van 26 dec 2026). Vijf pogingen: een korte hapering mag de inbox niet omzetten.
+postgres_reachable() {
+    for wait in 0 5 10 15 20; do
+        sleep $wait
+        php -r '
+            $u = parse_url(getenv("DB_URL"));
+            try {
+                new PDO(sprintf("pgsql:host=%s;port=%d;dbname=%s;sslmode=%s;connect_timeout=5", $u["host"], $u["port"] ?? 5432, ltrim($u["path"], "/"), getenv("DB_SSLMODE") ?: "prefer"), urldecode($u["user"]), urldecode($u["pass"]));
+            } catch (Throwable $e) {
+                exit(1);
+            }' && return 0
+    done
+    return 1
+}
+if [ "$DB_CONNECTION" = "pgsql" ] && ! postgres_reachable; then
+    echo "LET OP: Postgres onbereikbaar (verlopen?). De site draait op de voorraad uit de build; nieuwe aanvragen verdwijnen bij een herstart. Zie docs/inbox-render.md." >&2
+    export DB_CONNECTION=sqlite DB_DATABASE=/var/www/html/database/database.sqlite
+    unset DB_URL
+fi
+
 # Met Render Postgres blijft de inbox buiten deze tijdelijke container bewaard.
 # De lokale build-snapshot bevat alleen de voorraad en foto's, nooit aanvragen of instellingen.
 php artisan migrate --force
