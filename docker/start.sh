@@ -32,7 +32,9 @@ postgres_reachable() {
 if [ "$DB_CONNECTION" = "pgsql" ] && ! postgres_reachable; then
     echo "LET OP: Postgres onbereikbaar (verlopen?). De site draait op de voorraad uit de build; nieuwe aanvragen verdwijnen bij een herstart. Zie docs/inbox-render.md." >&2
     export DB_CONNECTION=sqlite DB_DATABASE=/var/www/html/database/database.sqlite
-    unset DB_URL
+    # Ook ADMIN_PASSWORD: anders werkt een later gewijzigd wachtwoord weer, zonder tweestapsverificatie.
+    # De seeder maakt nu een willekeurig wachtwoord en toont het alleen in de Render-logs.
+    unset DB_URL ADMIN_PASSWORD
 fi
 
 # Met Render Postgres blijft de inbox buiten deze tijdelijke container bewaard.

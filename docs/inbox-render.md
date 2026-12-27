@@ -21,8 +21,8 @@ en krijgen ook geen persoonsgegevens van aanvragen aangeboden.
 
 Is Postgres bij het opstarten onbereikbaar, dan draait de site op de voorraad uit de
 build (SQLite). De site blijft zo online, maar aanvragen verdwijnen dan bij een herstart
-en het beheeraccount komt uit `ADMIN_EMAIL`/`ADMIN_PASSWORD`. De Render-logs melden dit
-met "LET OP". Herstel: maak een nieuwe database, zet de nieuwe `DB_URL` in de webservice
+en het gewone beheerwachtwoord werkt niet. De Render-logs melden dit met "LET OP" en
+tonen een willekeurig wachtwoord dat tot de volgende herstart geldt. Herstel: maak een nieuwe database, zet de nieuwe `DB_URL` in de webservice
 en deploy opnieuw.
 
 De webservice gebruikt `DB_CONNECTION=pgsql`, `DB_URL` (interne Render-URL),
