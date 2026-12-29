@@ -35,6 +35,7 @@ export default {
                 cream: '#F2EEE4',
                 // Eén vergrendeld accent: het merkrood van Autobedrijf Rijswijk.
                 brass: {
+                    200: '#F8A3B1',    // hover op accent-tekst
                     300: '#F26178',    // lichter rood (accent-tekst / hover op donker)
                     400: '#E63E58',
                     500: '#D90429',    // primair merkrood

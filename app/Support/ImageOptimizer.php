@@ -128,7 +128,12 @@ class ImageOptimizer
             default => false,
         };
 
-        return $image ?: null;
+        if (! $image) {
+            return null;
+        }
+        imagepalettetotruecolor($image); // PNG met kleurenpalet: WebP kent alleen truecolor
+
+        return $image;
     }
 
     /**

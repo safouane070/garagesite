@@ -91,8 +91,9 @@ class CarController extends Controller
     /** Auto verwijderen, inclusief de foto's op schijf. */
     public function destroy(Car $car): RedirectResponse
     {
-        Storage::disk('public')->deleteDirectory("cars/{$car->slug}");
+        // Eerst de rij: mislukt dat, dan staat er geen auto zonder foto's op de site.
         $car->delete(); // car_images-rijen verdwijnen via de cascade
+        Storage::disk('public')->deleteDirectory("cars/{$car->slug}");
 
         return redirect()
             ->route('admin.dashboard')
@@ -184,7 +185,6 @@ class CarController extends Controller
         return $data;
     }
 
-    /** Geüploade foto's opslaan en als CarImage koppelen. */
     /** Beschrijving leeg gelaten: maak er een uit de echte gegevens (uniek per auto, goed voor Google). */
     private function describeIfEmpty(Car $car): void
     {
@@ -193,6 +193,7 @@ class CarController extends Controller
         }
     }
 
+    /** Geüploade foto's opslaan en als CarImage koppelen. */
     private function storeImages(Car $car, CarRequest $request): void
     {
         if (! $request->hasFile('images')) {

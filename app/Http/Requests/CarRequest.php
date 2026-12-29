@@ -20,13 +20,11 @@ class CarRequest extends FormRequest
      */
     public function rules(): array
     {
-        $currentYear = (int) date('Y');
-
         return [
             'brand' => ['required', 'string', 'max:100'],
             'model' => ['required', 'string', 'max:100'],
             'variant' => ['nullable', 'string', 'max:100'],
-            'year' => ['required', 'integer', "between:1950,{$currentYear}"],
+            'year' => ['required', 'integer', 'between:1950,'.Car::maxYear()],
             'price' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'mileage' => ['required', 'integer', 'min:0', 'max:2000000'],
             'fuel_type' => ['required', Rule::in(Car::FUEL_TYPES)],

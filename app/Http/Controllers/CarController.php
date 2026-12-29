@@ -20,10 +20,10 @@ class CarController extends Controller
 
     /**
      * Overzichtspagina. We laden de volledige collectie en filteren/sorteren
-     * client-side met Alpine — instant, zonder page reload. De initiële
-     * merk-/brandstoffilters uit de URL geven we door als voorselectie.
+     * client-side met Alpine — instant, zonder page reload. De filters
+     * uit de URL leest car-catalog.js zelf.
      */
-    public function index(Request $request): View
+    public function index(): View
     {
         // Verkochte auto's horen niet in het actuele aanbod (wel in de
         // "met trots verkocht"-showcase op de homepage).
@@ -68,9 +68,6 @@ class CarController extends Controller
             'priceMax' => $priceMax,
             'yearMin' => $yearMin,
             'yearMax' => $yearMax,
-            'initialBrand' => $request->query('brand', ''),
-            'initialFuel' => $request->query('fuel_type', ''),
-            'initialBody' => $request->query('body_type', ''),
         ]);
     }
 

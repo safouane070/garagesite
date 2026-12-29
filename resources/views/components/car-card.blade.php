@@ -7,7 +7,6 @@
     use App\Enums\CarStatus;
     $cover = $car->primaryImage;
     $isSold = $car->status === CarStatus::Sold;
-    $searchKey = \Illuminate\Support\Str::lower($car->brand . ' ' . $car->model . ' ' . $car->variant);
 @endphp
 
 {{-- Geen kader: foto en tekst staan direct op de achtergrond. Een rij omkaderde kaarten
@@ -17,7 +16,7 @@
 <a href="{{ route('cars.show', $car) }}"
    data-car
    @if ($later) style="display:none" @endif
-   data-name="{{ $searchKey }}"
+   data-name="{{ $car->searchText() }}"
    data-brand="{{ $car->brand }}"
    data-fuel="{{ $car->fuel_type }}"
    data-body="{{ $car->body_type }}"

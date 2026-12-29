@@ -41,8 +41,8 @@ class RememberLeadSource
     public static function channel(Request $request): string
     {
         // Eigen campagnelinks (?utm_source=…) gaan voor.
-        if ($utm = $request->query('utm_source')) {
-            return Str::limit(Str::title((string) $utm), 60, '');
+        if (is_string($utm = $request->query('utm_source')) && $utm !== '') {
+            return Str::limit(Str::title($utm), 60, '');
         }
 
         $host = strtolower((string) parse_url((string) $request->headers->get('referer'), PHP_URL_HOST));

@@ -25,6 +25,12 @@ class Car extends Model
 
     public const BODY_TYPES = ['Hatchback', 'Sedan', 'Stationwagen', 'SUV', 'Coupé', 'Cabrio', 'MPV'];
 
+    /** Hoogste bouwjaar dat de sync en het beheer aannemen: het nieuwe modeljaar staat al vóór januari te koop. */
+    public static function maxYear(): int
+    {
+        return now()->year + 1;
+    }
+
     /** Wat <x-car-card> nodig heeft; zonder de zware velden (specs, opties, beschrijving). */
     public const CARD_COLUMNS = [
         'id', 'slug', 'brand', 'model', 'variant', 'year', 'price', 'mileage', 'fuel_type', 'transmission',
@@ -390,16 +396,16 @@ class Car extends Model
     }
 
     /**
-     * Vrij doorzoekbare tekst (lowercase) voor de admin-filter die client-side
-     * met Alpine werkt. Breed opgezet zodat merk, model, uitvoering, bouwjaar,
-     * carrosserie, brandstof én kleur meetellen.
+     * Doorzoekbare tekst (kleine letters, zonder accenten) voor het zoekveld in het aanbod
+     * en het beheer; zie resources/js/search.js. Breed opgezet zodat merk, model, uitvoering,
+     * bouwjaar, carrosserie, brandstof én kleur meetellen.
      */
     public function searchText(): string
     {
-        return Str::lower(implode(' ', array_filter([
+        return Str::lower(Str::ascii(implode(' ', array_filter([
             $this->brand, $this->model, $this->variant, $this->year,
             $this->body_type, $this->fuel_type, $this->color,
-        ])));
+        ]))));
     }
 
     /**

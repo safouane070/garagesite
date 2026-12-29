@@ -44,7 +44,7 @@
                 </div>
                 <div>
                     <label class="field-label" for="year">Bouwjaar</label>
-                    <input id="year" name="year" type="number" value="{{ old('year', $car->year) }}" class="field-input tabular" min="1950" max="{{ date('Y') }}" required>
+                    <input id="year" name="year" type="number" value="{{ old('year', $car->year) }}" class="field-input tabular" min="1950" max="{{ \App\Models\Car::maxYear() }}" required>
                     @error('year') <p class="field-hint text-rose-300">{{ $message }}</p> @enderror
                 </div>
                 <div>

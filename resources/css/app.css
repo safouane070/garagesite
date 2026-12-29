@@ -54,6 +54,11 @@
         }
     }
 
+    /* Deze keuzelijsten hebben een eigen pijltje; dat van de forms-plugin stond er half achter. */
+    select.appearance-none {
+        background-image: none;
+    }
+
     /* Verberg het native search-kruisje; we tonen een eigen wis-knop. */
     input[type="search"]::-webkit-search-cancel-button {
         -webkit-appearance: none;

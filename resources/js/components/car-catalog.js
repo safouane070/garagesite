@@ -1,3 +1,5 @@
+import matchesSearch from '../search';
+
 // Aanbodpagina: filteren en sorteren gebeurt client-side (instant, zonder
 // page reload). De server rendert alle kaarten; dit component toont/verbergt
 // en herordent ze, en houdt de filters in de URL (deelbare links).
@@ -18,15 +20,14 @@ export default (config) => {
     return {
         bounds: { priceMin: config.priceMin, priceMax: config.priceMax, yearMin: config.yearMin, yearMax: config.yearMax },
         search: '',
-        brand: config.brand || '',
-        body: config.body || '',
-        fuels: config.fuel ? [config.fuel] : [],
+        brand: '',
+        body: '',
+        fuels: [],
         transmission: '',
         kmMax: 0, // 0 = geen grens
         price: [config.priceMin, config.priceMax],
         year: [config.yearMin, config.yearMax],
         sort: 'newest',
-        sortOpen: false,
         sortOptions: [
             { v: 'newest', l: 'Nieuwste eerst' },
             { v: 'price_asc', l: 'Prijs (laag naar hoog)' },
@@ -41,11 +42,21 @@ export default (config) => {
 
         sortLabel() { return (this.sortOptions.find((o) => o.v === this.sort) || {}).l || 'Sorteren'; },
         // Eerst het paneel in de pagina zetten, dan pas openschuiven (anders geen animatie).
+        // Native dialoog, net als de fotogalerij: de pagina erachter is dan echt onbereikbaar.
         openDrawer() {
             this.drawerReady = true;
-            this.$nextTick(() => { this.drawerOpen = true; });
+            this.$nextTick(() => {
+                if (!this.$refs.drawer.open) this.$refs.drawer.showModal();
+                document.documentElement.classList.add('overflow-hidden');
+                this.drawerOpen = true;
+            });
         },
-        setSort(v) { this.sort = v; this.sortOpen = false; this.apply(); },
+        closeDrawer() {
+            this.drawerOpen = false;
+            document.documentElement.classList.remove('overflow-hidden');
+            // Pas sluiten als hij uit beeld is geschoven (200 ms); intussen weer geopend? Dan niet.
+            setTimeout(() => { if (!this.drawerOpen) this.$refs.drawer.close(); }, 200);
+        },
 
         init() {
             grid = this.$root.querySelector('[data-car-grid]');
@@ -86,7 +97,7 @@ export default (config) => {
             if (p.has('sort')) this.sort = p.get('sort');
             // Gedeelde merklinks gebruiken soms de merkstijl (CUPRA), de voorraad Cupra.
             // Herstel de echte keuzewaarde zodat filter, dropdown en URL overeenkomen.
-            const requestedBrand = typeof this.brand === 'string' ? this.brand.trim() : '';
+            const requestedBrand = this.brand.trim();
             this.brand = cards.find((c) => c.brand.toLowerCase() === requestedBrand.toLowerCase())?.brand ?? requestedBrand;
             // Omgedraaid bereik (min > max) rechtzetten.
             this.price.sort((a, b) => a - b);
@@ -117,7 +128,7 @@ export default (config) => {
         },
 
         matches(c) {
-            if (this.search && !c.name.includes(this.search.toLowerCase())) return false;
+            if (!matchesSearch(c.name, this.search)) return false;
             if (this.brand && c.brand !== this.brand) return false;
             if (this.body && c.body !== this.body) return false;
             if (this.fuels.length && !this.fuels.includes(c.fuel)) return false;

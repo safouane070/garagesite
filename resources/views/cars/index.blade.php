@@ -2,7 +2,6 @@
 <div x-data="carCatalog({
         priceMin: {{ $priceMin }}, priceMax: {{ $priceMax }},
         yearMin: {{ $yearMin }}, yearMax: {{ $yearMax }},
-        brand: @js($initialBrand), fuel: @js($initialFuel), body: @js($initialBody),
         total: {{ $cars->count() }}, perPage: {{ $perPage }}
      })">
     @push('head')
@@ -120,36 +119,37 @@
     {{-- Mobiele filter-drawer (bottom sheet) --}}
     {{-- Pas opbouwen bij de eerste keer openen: scheelt een telefoon een heel tweede filterpaneel bij het laden. --}}
     <template x-if="drawerReady">
-    <div x-show="drawerOpen" x-cloak class="fixed inset-0 z-50 lg:hidden" @keydown.escape.window="drawerOpen=false">
+    <dialog x-ref="drawer" aria-label="Filters" @cancel.prevent="closeDrawer()"
+            class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-cream backdrop:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
         <div x-show="drawerOpen" x-transition:enter="transition-opacity ease-out duration-200"
              x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
              x-transition:leave="transition-opacity ease-out duration-150"
              x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-             class="absolute inset-0 bg-scrim/55 backdrop-blur-sm" @click="drawerOpen=false"></div>
+             class="absolute inset-0 bg-scrim/55 backdrop-blur-sm" @click="closeDrawer()"></div>
 
         <div x-show="drawerOpen"
              x-transition:enter="transition-transform ease-premium duration-300"
              x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
              x-transition:leave="transition-transform ease-out duration-200"
              x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full"
-             class="absolute inset-x-0 bottom-0 flex max-h-[88dvh] min-w-0 flex-col overflow-hidden rounded-t-2xl border-t border-hairline bg-graphite-800">
+             class="absolute inset-x-0 bottom-0 flex max-h-[88dvh] min-w-0 flex-col motion-reduce:transition-none overflow-hidden rounded-t-2xl border-t border-hairline bg-graphite-800">
             <div class="flex shrink-0 items-center justify-between border-b border-hairline px-5 py-4">
                 <span class="flex items-center gap-2 text-sm text-cream/80">
                     <x-icon name="sliders" class="h-4 w-4 text-brass-500" /> Filters
                 </span>
-                <button @click="drawerOpen=false" type="button" aria-label="Filters sluiten" class="btn btn-ghost -mr-2"><x-icon name="x" class="h-5 w-5" /></button>
+                <button @click="closeDrawer()" type="button" aria-label="Filters sluiten" class="btn btn-ghost -mr-2"><x-icon name="x" class="h-5 w-5" /></button>
             </div>
             <div class="min-h-0 overflow-y-auto px-5 py-6">
                 @include('cars.partials.filters', ['idp' => 'lade'])
             </div>
             <div class="flex shrink-0 items-center gap-3 border-t border-hairline px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <button @click="reset()" type="button" class="btn btn-outline shrink-0 px-3" x-show="hasActiveFilters">Wissen</button>
-                <button @click="drawerOpen=false" type="button" class="btn btn-primary min-w-0 flex-1 gap-1 px-3">
+                <button @click="closeDrawer()" type="button" class="btn btn-primary min-w-0 flex-1 gap-1 px-3">
                     Toon <span x-text="count"></span> <span x-text="count === 1 ? 'auto' : 'auto\'s'"></span>
                 </button>
             </div>
         </div>
-    </div>
+    </dialog>
     </template>
 </div>
 </x-layouts.public>

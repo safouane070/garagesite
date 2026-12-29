@@ -72,12 +72,10 @@ with sync_playwright() as p:
         watch(page, name)
 
         # --- Publiek ---
-        # Hero-foto echt geladen (op een telefoon de staande uitsnede).
+        # Hero-foto echt geladen.
         check_page(page, name, "/")
         hero = page.eval_on_selector("section img[fetchpriority='high']", "i => ({ok: i.complete && i.naturalWidth > 0, src: i.currentSrc})")
         expect(hero["ok"], name, f"hero-foto laadt niet ({hero['src']})")
-        if w < 768:
-            expect("portrait" in hero["src"], name, f"telefoon krijgt niet de staande hero ({hero['src']})")
 
         for path in ["/", "/aanbod", "/diensten", "/over-ons", "/privacybeleid",
                      "/contact?onderwerp=financiering"]:

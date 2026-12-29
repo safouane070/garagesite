@@ -169,7 +169,7 @@ class DealerSite
         if ($price < 500 || $price > 2_000_000) {
             return 'geen geldige prijs';
         }
-        if ($year < 1950 || $year > (int) date('Y') + 1) {
+        if ($year < 1950 || $year > Car::maxYear()) {
             return 'geen geldig bouwjaar';
         }
         if (! isset($rows['Kilometerstand']) || $mileage > 2_000_000) {

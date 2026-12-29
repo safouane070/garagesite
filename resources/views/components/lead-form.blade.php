@@ -47,7 +47,8 @@
 
             <form method="POST" action="{{ route('leads.store') }}" data-fab-avoid
                   x-data="{ busy: false }" x-init="$store.lead.type = @js($initialType)"
-                  @submit="busy = true"
+                  {{-- pageshow: na 'Terug' zet de browser de pagina bevroren terug, met een dode knop. --}}
+                  @submit="busy = true" @pageshow.window="busy = false"
                   class="grid gap-5 sm:grid-cols-2">
                 @csrf
                 @if ($car)

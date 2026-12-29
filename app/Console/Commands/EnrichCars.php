@@ -78,11 +78,11 @@ class EnrichCars extends Command
             $unread = $this->pass($unread, $cars, $stats, max($delay, 1000) * 3);
         }
         $stats['onleesbaar'] = count($unread);
-
+         // n = staat gelijk  aan nummer k = gelijk aan categorie
         $this->info(collect($stats)->map(fn ($n, $k) => "{$k}: {$n}")->join(' · ').' ('.count($paths).' advertenties)');
-
+        
         // Meer dan de helft onleesbaar: Marktplaats blokkeert ons of veranderde zijn pagina's.
-        // Falen, zodat de geplande run de foutmail stuurt i.p.v. stil "gelukt".
+        // Falen, zodat de geplande run de foutmail stuurt i.p.v. stil "gelukt"  blokhaakjes array.*/
         if ($todo !== [] && count($unread) / count($todo) > 0.5) {
             $this->error(count($unread).' van de '.count($todo).' advertenties bleven onleesbaar: Marktplaats blokkeert of veranderde zijn pagina-opbouw.');
 
@@ -110,7 +110,7 @@ class EnrichCars extends Command
 
                 continue;
             }
-
+            // ?? is zorgt ervoor dat ie eerste optie checkt lukt niet pakt ie tweede*/
             $id = Marktplaats::idFromPath($path);
             $car = $cars->firstWhere('marktplaats_id', $id) ?? $this->match($cars->whereNull('marktplaats_id'), $listing);
             if (! $car) {
@@ -126,7 +126,9 @@ class EnrichCars extends Command
         return $unread;
     }
 
-    /** De enige auto die past op merk, bouwjaar en kilometerstand; anders null. */
+    /** De enige auto die past op merk, bouwjaar en kilometerstand; anders null. 
+     * str staat tekstverwerking strings naar kleine letters 
+     * abs staat voor absolute waarde zorgt dat je niet in mijn waarde gaat rekenen*/
     private function match(Collection $cars, array $listing): ?Car
     {
         $brand = Str::lower(Str::ascii($listing['brand']));
@@ -152,6 +154,8 @@ class EnrichCars extends Command
      * "<Merk> <Model>, <uitvoering>" met wisselende hoofdletters ("GOLF", "T-ROC",
      * "GLE-klasse Coupe"); zonder deze check kregen twee bijna-nieuwe auto's van
      * hetzelfde merk en jaar elkaars specs.
+     * strc ascii vertaalt tekens met accenten naar gewone letters 
+     * substr haalt een deel van de string op
      */
     private static function sameModel(Car $car, string $marktplaatsName): bool
     {

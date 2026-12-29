@@ -74,8 +74,7 @@
                 status: '',
                 items: @js($items),
                 match(t, s) {
-                    const term = this.q.toLowerCase().trim();
-                    return (term === '' || t.includes(term)) && (this.status === '' || this.status === s);
+                    return this.$search(t, this.q) && (this.status === '' || this.status === s);
                 },
                 get matched() { return this.items.filter(i => this.match(i.t, i.s)).length; },
                 get filtering() { return this.q.trim() !== '' || this.status !== ''; },

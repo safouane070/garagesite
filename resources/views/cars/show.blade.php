@@ -86,7 +86,7 @@
 
                     {{-- Schermvullend bekijken (ook met toetsenbord) --}}
                     <button type="button" x-ref="openFull" @click="open()" aria-label="Vergroot foto's"
-                            class="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-[3px] bg-scrim/70 px-3 py-2 text-xs font-medium text-onscrim backdrop-blur-md transition hover:bg-scrim/90">
+                            class="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-[3px] bg-scrim/70 px-3 py-2 text-xs font-medium text-onscrim backdrop-blur-md transition hover:bg-scrim/90 active:scale-[0.97]">
                         <x-icon name="maximize" class="h-4 w-4" /> Vergroot
                     </button>
 
@@ -99,11 +99,11 @@
                     <template x-if="images.length > 1">
                         <div>
                             <button @click="prev()" type="button" aria-label="Vorige foto"
-                                    class="group absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-scrim/60 text-onscrim backdrop-blur-md transition hover:border-brass-500/60 hover:bg-scrim/80">
+                                    class="group absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-scrim/60 text-onscrim backdrop-blur-md transition hover:border-brass-500/60 hover:bg-scrim/80 active:scale-95">
                                 <x-icon name="chevron-left" class="h-5 w-5" />
                             </button>
                             <button @click="next()" type="button" aria-label="Volgende foto"
-                                    class="group absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-scrim/60 text-onscrim backdrop-blur-md transition hover:border-brass-500/60 hover:bg-scrim/80">
+                                    class="group absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-scrim/60 text-onscrim backdrop-blur-md transition hover:border-brass-500/60 hover:bg-scrim/80 active:scale-95">
                                 <x-icon name="chevron-right" class="h-5 w-5" />
                             </button>
                         </div>
@@ -138,11 +138,11 @@
                             <template x-if="images.length > 1">
                                 <div>
                                     <button type="button" @click="prev()" aria-label="Vorige foto"
-                                            class="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20">
+                                            class="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95">
                                         <x-icon name="chevron-left" class="h-6 w-6" />
                                     </button>
                                     <button type="button" @click="next()" aria-label="Volgende foto"
-                                            class="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20">
+                                            class="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95">
                                         <x-icon name="chevron-right" class="h-6 w-6" />
                                     </button>
                                 </div>

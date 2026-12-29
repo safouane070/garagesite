@@ -45,7 +45,7 @@
                 <form action="{{ route('cars.index') }}" method="get" data-fab-avoid
                       x-data="{ brand: '', max: '', cars: @js($stockIndex),
                                 get n() { return this.cars.filter(([b, p]) => (!this.brand || b === this.brand) && (!this.max || p <= +this.max)).length } }"
-                      @submit="[...$el.elements].forEach(f => { if (f.name && !f.value) f.disabled = true })"
+                      @formdata="[...$event.formData].forEach(([k, v]) => v || $event.formData.delete(k))"
                       class="mt-7 grid max-w-xl grid-cols-2 gap-2 rounded-[4px] border border-cream/15 bg-ink/70 p-2 backdrop-blur-md sm:mt-9 sm:grid-cols-[1fr_1fr_auto]"
                       style="text-shadow: none">
                     <label class="sr-only" for="hero-brand">Merk</label>
@@ -118,7 +118,7 @@
             </a>
         </div>
 
-        <div class="mt-6 grid gap-y-5 px-5 sm:mt-8 sm:flex sm:snap-x sm:snap-mandatory sm:scroll-px-8 sm:gap-6 sm:overflow-x-auto sm:px-8 sm:pb-4 sm:scroll-thin">
+        <div class="mt-6 grid gap-y-5 px-5 sm:mt-8 sm:flex sm:snap-x sm:snap-mandatory sm:gap-6 sm:overflow-x-auto sm:px-[--rail] sm:pb-4 sm:[--rail:max(2rem,calc(50%-38rem))] sm:[scroll-padding-inline:--rail] sm:scroll-thin">
             @foreach ($newest as $car)
                 <div @class(['sm:w-[330px] sm:shrink-0 sm:snap-start', 'max-sm:hidden' => $loop->index >= 4])>
                     <x-car-card :car="$car" />

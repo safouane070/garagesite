@@ -8,6 +8,12 @@
 ])
 
 @php
+    // Eén lijst voor het menu (computer en telefoon), de footer en het vooraf laden.
+    $pages = [
+        'home' => 'Home', 'cars.index' => 'Aanbod', 'diensten' => 'Diensten', 'financial-lease' => 'Financial lease',
+        'vw-specialist' => 'Volkswagen specialist', 'over-ons' => 'Over ons', 'contact' => 'Contact',
+    ];
+
     $metaTitle = ($title ? $title . ' · ' : '') . config('app.name');
     $metaDescription = $description
         ?? config('app.name') . ' · Volkswagen-, Audi- en premium Duitse occasions met BOVAG-garantie in ' . config('brand.contact.city') . '. Geen afleverkosten, inruil en financiering mogelijk.';
@@ -100,7 +106,7 @@
                     requestAnimationFrame(() => { onScroll(); ticking = false; });
                 }, { passive: true });
             "
-            class="sticky top-0 z-40 transition-colors duration-300"
+            class="sticky top-0 z-40 transition-colors duration-200"
             :class="scrolled ? 'bg-ink/95 backdrop-blur-lg border-b border-hairline' : 'bg-ink/90 border-b border-hairline'">
         <div class="container-x flex h-[4.5rem] items-center justify-between gap-6">
             <a href="{{ route('home') }}" class="-my-2 rounded py-2" aria-label="{{ config('app.name') }} home">{{-- py: 46px tikvlak, zelfde plek --}}
@@ -108,22 +114,14 @@
             </a>
 
             <nav class="hidden items-center gap-6 lg:flex" aria-label="Hoofdnavigatie">
-                @php
-                    $nav = [
-                        ['label' => 'Aanbod', 'route' => 'cars.index', 'active' => request()->routeIs('cars.*')],
-                        ['label' => 'Diensten', 'route' => 'diensten', 'active' => request()->routeIs('diensten')],
-                        ['label' => 'Financial lease', 'route' => 'financial-lease', 'active' => request()->routeIs('financial-lease')],
-                        ['label' => 'Over ons', 'route' => 'over-ons', 'active' => request()->routeIs('over-ons')],
-                        ['label' => 'Contact', 'route' => 'contact', 'active' => request()->routeIs('contact')],
-                    ];
-                @endphp
-                @foreach ($nav as $item)
-                    <a href="{{ route($item['route']) }}"
-                       @if($item['active']) aria-current="page" @endif
+                @foreach (\Illuminate\Support\Arr::except($pages, ['home', 'vw-specialist']) as $route => $label)
+                    @php $active = request()->routeIs($route === 'cars.index' ? 'cars.*' : $route); @endphp
+                    <a href="{{ route($route) }}"
+                       @if($active) aria-current="page" @endif
                        class="relative text-sm font-medium transition
-                              {{ $item['active'] ? 'text-brass-300' : 'text-cream/90 hover:text-white' }}">
-                        {{ $item['label'] }}
-                        @if($item['active'])
+                              {{ $active ? 'text-brass-300' : 'text-cream/90 hover:text-white' }}">
+                        {{ $label }}
+                        @if($active)
                             <span class="absolute -bottom-2 left-0 h-px w-full bg-brass-500"></span>
                         @endif
                     </a>
@@ -156,19 +154,8 @@
              x-transition:enter-end="opacity-100 translate-y-0"
              class="border-t border-hairline bg-ink/95 lg:hidden">
             <nav class="container-x flex flex-col py-3" aria-label="Mobiele navigatie">
-                @php
-                    $mobileNav = [
-                        ['label' => 'Home', 'route' => 'home'],
-                        ['label' => 'Aanbod', 'route' => 'cars.index'],
-                        ['label' => 'Diensten', 'route' => 'diensten'],
-                        ['label' => 'Financial lease', 'route' => 'financial-lease'],
-                        ['label' => 'Volkswagen specialist', 'route' => 'vw-specialist'],
-                        ['label' => 'Over ons', 'route' => 'over-ons'],
-                        ['label' => 'Contact', 'route' => 'contact'],
-                    ];
-                @endphp
-                @foreach ($mobileNav as $item)
-                    <a href="{{ route($item['route']) }}" class="border-b border-hairline py-3 text-sm font-medium text-cream/70">{{ $item['label'] }}</a>
+                @foreach ($pages as $route => $label)
+                    <a href="{{ route($route) }}" class="border-b border-hairline py-3 text-sm font-medium text-cream/70">{{ $label }}</a>
                 @endforeach
                 @auth
                     <a href="{{ route('admin.dashboard') }}" class="border-b border-hairline py-3 text-sm font-medium text-cream/70">Beheer</a>
@@ -195,12 +182,9 @@
             <div class="md:col-span-3">
                 <p class="text-sm font-semibold text-cream">Navigatie</p>
                 <ul class="mt-2 grid grid-cols-2 gap-x-6 text-sm text-cream/70 md:mt-4 md:grid-cols-1 md:gap-y-3">
-                    <li><a href="{{ route('cars.index') }}" class="block py-2.5 transition hover:text-brass-300 md:py-0">Aanbod</a></li>
-                    <li><a href="{{ route('diensten') }}" class="block py-2.5 transition hover:text-brass-300 md:py-0">Diensten</a></li>
-                    <li><a href="{{ route('financial-lease') }}" class="block py-2.5 transition hover:text-brass-300 md:py-0">Financial lease</a></li>
-                    <li><a href="{{ route('vw-specialist') }}" class="block py-2.5 transition hover:text-brass-300 md:py-0">Volkswagen specialist</a></li>
-                    <li><a href="{{ route('over-ons') }}" class="block py-2.5 transition hover:text-brass-300 md:py-0">Over ons</a></li>
-                    <li><a href="{{ route('contact') }}" class="block py-2.5 transition hover:text-brass-300 md:py-0">Contact</a></li>
+                    @foreach (\Illuminate\Support\Arr::except($pages, 'home') as $route => $label)
+                        <li><a href="{{ route($route) }}" class="block py-2.5 transition hover:text-brass-300 md:py-0">{{ $label }}</a></li>
+                    @endforeach
                 </ul>
             </div>
 
@@ -247,9 +231,7 @@
          zonder de autopagina's: die tellen weergaven, en vooraf laden is geen bezoek. --}}
     <script type="speculationrules">
         {!! json_encode(['prefetch' => [[
-            'where' => ['href_matches' => array_map(fn ($name) => route($name, absolute: false), [
-                'home', 'cars.index', 'diensten', 'financial-lease', 'vw-specialist', 'over-ons', 'contact',
-            ])],
+            'where' => ['href_matches' => array_map(fn ($name) => route($name, absolute: false), array_keys($pages))],
             'eagerness' => 'moderate',
         ]]], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
     </script>

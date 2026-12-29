@@ -7,14 +7,14 @@ export default (config) => ({
     srcsets: config.srcsets ?? [],
     i: 0,
     full: false,
-    touchX: null,
+    touch: null,
 
     // Actieve miniatuur in beeld houden (alleen horizontaal: de pagina zelf mag niet verspringen).
     init() {
         this.$watch('i', (n) => {
             const strip = this.$refs.thumbs;
             const thumb = strip?.children[n];
-            if (thumb) strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2, behavior: 'smooth' });
+            if (thumb) strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         });
     },
 
@@ -23,12 +23,15 @@ export default (config) => ({
     prev() { if (this.images.length > 1) this.i = (this.i - 1 + this.images.length) % this.images.length; },
     go(n) { this.i = n; },
 
-    touchStart(e) { this.touchX = e.changedTouches[0].clientX; },
+    // Alleen een vinger die vooral opzij gaat bladert: niet knijpen, schuiven in een ingezoomde
+    // foto, of de pagina scrollen met een schuine duim.
+    touchStart(e) { this.touch = e.touches.length === 1 && !(window.visualViewport?.scale > 1.01) ? e.touches[0] : null; },
     touchEnd(e) {
-        if (this.touchX === null) return;
-        const dx = e.changedTouches[0].clientX - this.touchX;
-        if (Math.abs(dx) > 40) { dx < 0 ? this.next() : this.prev(); }
-        this.touchX = null;
+        if (!this.touch) return;
+        const dx = e.changedTouches[0].clientX - this.touch.clientX;
+        const dy = e.changedTouches[0].clientY - this.touch.clientY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? this.next() : this.prev(); }
+        this.touch = null;
     },
 
     open() {
