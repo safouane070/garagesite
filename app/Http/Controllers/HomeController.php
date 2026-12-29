@@ -9,6 +9,9 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
+    /** Zoveel auto's vullen op desktop één rij. */
+    private const ROW = 4;
+
     public function index(): View
     {
         return view('home', StockCache::remember('home', $this->stock(...)));
@@ -17,16 +20,23 @@ class HomeController extends Controller
     /** De autokaarten (als HTML) en de voorraad voor de zoekbalk in de hero. */
     private function stock(): array
     {
-        // Uitgelichte occasions voor de highlight-sectie.
-        $featured = Car::available()
-            ->featured()
-            ->with('primaryImage')
-            ->latest()
-            ->take(6)
-            ->get();
+        // Aanraders: wat de beheerder uitlicht. Zijn dat er minder dan vier (een volle rij), dan vullen
+        // we aan met de jongste auto's met de minste kilometers, van elk model hooguit één.
+        $featured = Car::available()->featured()->with('primaryImage')->latest()->take(8)->get();
+        if ($featured->count() < self::ROW) {
+            $extra = Car::available()
+                ->whereNotIn('id', $featured->pluck('id'))
+                ->where('price', '>=', 15000)
+                ->with('primaryImage')
+                ->orderByDesc('year')->orderBy('mileage')
+                ->take(40)
+                ->get()
+                ->unique(fn (Car $car) => $car->shortTitle());
+            $featured = $featured->concat($extra->take(self::ROW - $featured->count()));
+        }
 
         // Nieuwste binnengekomen auto's — exclusief wat al bij de aanraders staat.
-        // "Net binnengereden" onder de aanraders: twee rijen van vier. Een prijs-/
+        // "Net binnengereden" onder de aanraders. Een prijs-/
         // kilometerdrempel houdt ze in lijn met de premium-toon.
         $newest = Car::available()
             ->whereNotIn('id', $featured->pluck('id'))

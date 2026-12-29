@@ -243,18 +243,23 @@
     }
 
     /* Greep uit de voorraad (homepage, lease): op een telefoon een swipe-strook tot de schermrand,
-       waarin de volgende auto al half te zien is; vanaf sm een raster. */
+       waarin de volgende auto al half te zien is; op desktop een raster. */
     .car-rail {
-        @apply grid gap-x-6 gap-y-10 sm:grid-cols-2;
+        @apply grid gap-x-6 gap-y-10;
     }
-    @media (max-width: 639.98px) {
+    @media (min-width: 1024px) {
+        /* Precies één rij van vier; de rest staat achter "Bekijk alles". */
+        .car-rail-single { @apply grid-cols-4 gap-x-5; }
+        .car-rail-single > :nth-child(n + 5) { display: none; }
+    }
+    @media (max-width: 1023.98px) {
         .car-rail {
-            @apply -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1;
+            @apply -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8;
             scroll-padding-inline: 1.25rem;
             scrollbar-width: none;
         }
         .car-rail::-webkit-scrollbar { display: none; }
-        .car-rail > * { @apply w-[74%] shrink-0 snap-start; }
+        .car-rail > * { @apply w-[74%] shrink-0 snap-start sm:w-[42%]; }
     }
 
     /* Schuif over de volle breedte met een groot grijpvlak (lease-rekenhulp). */

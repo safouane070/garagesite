@@ -50,4 +50,18 @@ class HomeProofTest extends TestCase
         $html = $this->get('/')->assertOk()->assertSee('Net binnengereden')->getContent();
         $this->assertSame(1, substr_count($html, 'href="'.route('cars.show', $car).'"'));
     }
+
+    /** Zonder uitgelichte auto's (zoals op de demo) staan er toch twee blokken: aanraders en net binnen. */
+    public function test_recommendations_are_filled_when_nothing_is_featured(): void
+    {
+        $cars = collect(range(1, 10))->map(fn ($i) => Car::factory()->create([
+            'status' => CarStatus::Available, 'brand' => 'Audi', 'model' => "Model{$i}", 'price' => 30000, 'mileage' => 10000 * $i,
+            'year' => 2022, 'is_featured' => false,
+        ]));
+
+        $html = $this->get('/')->assertOk()->assertSeeInOrder(['Onze aanraders', 'Net binnengereden'])->getContent();
+        foreach ($cars as $car) {
+            $this->assertSame(1, substr_count($html, 'href="'.route('cars.show', $car).'"'), $car->model);
+        }
+    }
 }

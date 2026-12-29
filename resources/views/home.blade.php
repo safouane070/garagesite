@@ -88,8 +88,9 @@
 
     {{-- ═══════════ AANRADERS ═══════════ --}}
     @if ($featured !== '')
-        {{-- Telefoon: opzij swipen (.car-rail), wens van de eigenaar: neemt minder plek in. --}}
-        <section class="container-x py-10 sm:py-16 lg:py-24">
+        {{-- Wens van de eigenaar: aanraders en net binnen zijn twee aparte blokken van elk één rij.
+             Telefoon en tablet: opzij swipen; desktop: vier naast elkaar. --}}
+        <section class="container-x pb-6 pt-10 sm:pb-8 sm:pt-16 lg:pt-20">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-cream sm:text-4xl">
                     Onze aanraders
@@ -100,15 +101,15 @@
                 </a>
             </div>
 
-            <div class="car-rail mt-6 sm:mt-8 lg:grid-cols-3">
+            <div class="car-rail car-rail-single mt-6 sm:mt-8">
                 {!! $featured !!}
             </div>
         </section>
     @endif
 
     {{-- ═══════════ NET BINNEN ═══════════
-         Telefoon: opzij swipen. Vanaf sm twee kolommen, op desktop twee rijen van vier. --}}
-    <section class="py-10 sm:py-16 lg:py-20">
+         Zelfde opzet als de aanraders: één rij. --}}
+    <section class="pb-10 pt-6 sm:pb-16 sm:pt-8">
         <div class="container-x flex items-end justify-between gap-4">
             <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-cream sm:text-4xl">Net binnengereden</h2>
             <a href="{{ route('cars.index') }}" class="group hidden items-center gap-2 text-sm text-cream/70 transition hover:text-brass-300 sm:inline-flex">
@@ -117,7 +118,7 @@
         </div>
 
         <div class="container-x">
-            <div class="car-rail mt-6 sm:mt-8 xl:grid-cols-4 xl:gap-x-5">
+            <div class="car-rail car-rail-single mt-6 sm:mt-8">
                 {!! $newest !!}
             </div>
             <a href="{{ route('cars.index') }}" class="btn btn-outline mt-8 w-full sm:mx-auto sm:mt-12 sm:flex sm:w-fit">
