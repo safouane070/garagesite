@@ -1,7 +1,7 @@
 @php
     ['rating' => $rating, 'count' => $reviewCount] = \App\Support\Reviews::summary();
-    $stock = $stockIndex->count();
-    $heroBrands = $stockIndex->countBy(0)->sortKeys();
+    $stock = count($stockIndex);
+    $heroBrands = collect($stockIndex)->countBy(0)->sortKeys();
 @endphp
 
 {{-- Titel voor Google: waar mensen op zoeken (merken + occasions + plaats), niet alleen de bedrijfsnaam. --}}
@@ -87,8 +87,8 @@
     </div>
 
     {{-- ═══════════ AANRADERS ═══════════ --}}
-    @if ($featured->count())
-        {{-- Telefoon: compacte rijen onder elkaar (±5 per scherm). Opzij vegen liet er één tegelijk zien. --}}
+    @if ($featured !== '')
+        {{-- Telefoon: opzij swipen (.car-rail), wens van de eigenaar: neemt minder plek in. --}}
         <section class="container-x py-10 sm:py-16 lg:py-24">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-cream sm:text-4xl">
@@ -100,16 +100,14 @@
                 </a>
             </div>
 
-            <div class="mt-6 grid gap-y-5 sm:mt-8 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3">
-                @foreach ($featured as $car)
-                    <div @class(['max-sm:hidden' => $loop->index >= 4])><x-car-card :car="$car" /></div>
-                @endforeach
+            <div class="car-rail mt-6 sm:mt-8 lg:grid-cols-3">
+                {!! $featured !!}
             </div>
         </section>
     @endif
 
     {{-- ═══════════ NET BINNEN ═══════════
-         Telefoon: de nieuwste 4 als rijen + knop naar alles. Vanaf sm: de scroll-rail. --}}
+         Telefoon: opzij swipen. Vanaf sm twee kolommen, op desktop twee rijen van vier. --}}
     <section class="py-10 sm:py-16 lg:py-20">
         <div class="container-x flex items-end justify-between gap-4">
             <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-cream sm:text-4xl">Net binnengereden</h2>
@@ -118,18 +116,12 @@
             </a>
         </div>
 
-        <div class="mt-6 grid gap-y-5 px-5 sm:mt-8 sm:flex sm:snap-x sm:snap-mandatory sm:gap-6 sm:overflow-x-auto sm:px-[--rail] sm:pb-4 sm:[--rail:max(2rem,calc(50%-38rem))] sm:[scroll-padding-inline:--rail] sm:scroll-thin">
-            @foreach ($newest as $car)
-                <div @class(['sm:w-[330px] sm:shrink-0 sm:snap-start', 'max-sm:hidden' => $loop->index >= 4])>
-                    <x-car-card :car="$car" />
-                </div>
-            @endforeach
-            <a href="{{ route('cars.index') }}" class="hidden w-[160px] shrink-0 snap-start flex-col items-center justify-center gap-3 text-cream/60 transition hover:text-brass-300 sm:flex">
-                <span class="flex h-12 w-12 items-center justify-center rounded-full border border-hairline"><x-icon name="arrow-right" class="h-5 w-5" /></span>
-                <span class="text-sm">Bekijk alles</span>
-            </a>
-            <a href="{{ route('cars.index') }}" class="btn btn-outline mt-1 w-full sm:hidden">
-                Bekijk alle auto's <x-icon name="arrow-right" class="h-4 w-4" />
+        <div class="container-x">
+            <div class="car-rail mt-6 sm:mt-8 xl:grid-cols-4 xl:gap-x-5">
+                {!! $newest !!}
+            </div>
+            <a href="{{ route('cars.index') }}" class="btn btn-outline mt-8 w-full sm:mx-auto sm:mt-12 sm:flex sm:w-fit">
+                Bekijk alle {{ $stock }} auto's <x-icon name="arrow-right" class="h-4 w-4" />
             </a>
         </div>
     </section>

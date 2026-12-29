@@ -3,6 +3,7 @@
     'type' => 'vraag',    // voorgeselecteerd onderwerp
     'title' => 'Interesse of een vraag?',
     'intro' => 'Laat je gegevens achter, dan nemen we snel contact met je op.',
+    'copy' => [],         // kop en intro per onderwerp: ['inkoop' => ['title' => …, 'intro' => …]]
 ])
 
 @php
@@ -32,9 +33,9 @@
                 </p>
             </div>
         @else
-            <div class="mb-6">
-                <h2 class="font-display text-2xl font-bold text-cream">{{ $title }}</h2>
-                <p class="mt-2 text-sm leading-relaxed text-cream/65">{{ $intro }}</p>
+            <div class="mb-6" @if ($copy) x-data="{ copy: @js($copy) }" @endif>
+                <h2 class="font-display text-2xl font-bold text-cream" @if ($copy) x-text="copy[$store.lead.type]?.title ?? @js($title)" @endif>{{ $copy[$initialType]['title'] ?? $title }}</h2>
+                <p class="mt-2 text-sm leading-relaxed text-cream/65" @if ($copy) x-text="copy[$store.lead.type]?.intro ?? @js($intro)" @endif>{{ $copy[$initialType]['intro'] ?? $intro }}</p>
             </div>
 
             @if ($errors->any())

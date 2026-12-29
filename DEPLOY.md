@@ -53,6 +53,7 @@ Begin met `.env.example` en vul in:
       — op het testadres `APP_ENV=staging`: dan staat de site dicht voor Google (robots + `noindex`).
 - [ ] `DB_*` van de productie-database
 - [ ] `QUEUE_CONNECTION=database` · `LOG_STACK=daily` · `LOG_LEVEL=warning`
+- [ ] `SESSION_DRIVER=file` · `CACHE_STORE=file` (scheelt databaseverkeer bij elk bezoek)
 - [ ] `DEALER_SITE_URL` volgens keuze 0
 - [ ] `ERROR_ALERT_EMAIL=` wie een mail krijgt bij een fout of mislukte sync
 - [ ] Optioneel `ADMIN_EMAIL` (standaard in productie: `info@autobedrijfrijswijk.nl`, zodat

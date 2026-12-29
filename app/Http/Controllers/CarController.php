@@ -4,8 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Enums\CarStatus;
 use App\Models\Car;
-use App\Support\CarGrid;
+use App\Support\StockCache;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -24,6 +25,12 @@ class CarController extends Controller
      * uit de URL leest car-catalog.js zelf.
      */
     public function index(): View
+    {
+        return view('cars.index', StockCache::remember('aanbod', $this->catalog(...)));
+    }
+
+    /** Kaarten, filterkeuzes en grenzen voor de overzichtspagina. */
+    private function catalog(): array
     {
         // Verkochte auto's horen niet in het actuele aanbod (wel in de
         // "met trots verkocht"-showcase op de homepage).
@@ -52,23 +59,23 @@ class CarController extends Controller
         $yearMin = (int) ($cars->min('year') ?? 2000);
         $yearMax = (int) ($cars->max('year') ?? (int) date('Y'));
 
-        return view('cars.index', [
-            'cars' => $cars,
-            'grid' => CarGrid::html($cars, self::PER_PAGE),
+        return [
+            'total' => $cars->count(),
+            'grid' => view('cars.partials.cards', ['cars' => $cars, 'perPage' => self::PER_PAGE])->render(),
             'perPage' => self::PER_PAGE,
-            'brands' => $brands,
-            'fuelTypes' => $fuelTypes,
-            'bodyTypes' => $bodyTypes,
-            'brandCounts' => $brandCounts,
-            'fuelCounts' => $fuelCounts,
-            'bodyCounts' => $bodyCounts,
-            'transmissions' => $transmissions,
-            'transmissionCounts' => $transmissionCounts,
+            'brands' => $brands->all(),
+            'fuelTypes' => $fuelTypes->all(),
+            'bodyTypes' => $bodyTypes->all(),
+            'brandCounts' => $brandCounts->all(),
+            'fuelCounts' => $fuelCounts->all(),
+            'bodyCounts' => $bodyCounts->all(),
+            'transmissions' => $transmissions->all(),
+            'transmissionCounts' => $transmissionCounts->all(),
             'priceMin' => $priceMin,
             'priceMax' => $priceMax,
             'yearMin' => $yearMin,
             'yearMax' => $yearMax,
-        ]);
+        ];
     }
 
     /** Detailpagina met alle specs en de foto-carousel. */
@@ -76,14 +83,33 @@ class CarController extends Controller
     {
         $car->load('images');
 
-        // Weergave tellen: zonder cookies of IP-adres. Bots en de ingelogde
-        // beheerder tellen niet mee. Buiten Eloquent om, zodat updated_at (en
-        // daarmee de sitemap) niet bij elke weergave verandert.
+        // De browser zet pagina's alvast klaar bij het aanwijzen van een link. Dat is nog geen
+        // weergave: de pagina meldt zich zelf (viewed) zodra hij echt in beeld komt.
+        $prepared = str_contains((string) $request->header('Sec-Purpose'), 'prefetch');
+        if (! $prepared) {
+            $this->countView($request, $car);
+        }
+
+        return view('cars.show', ['car' => $car, 'related' => $this->related($car), 'prepared' => $prepared]);
+    }
+
+    /** Een vooraf klaargezette autopagina is alsnog geopend (navigator.sendBeacon). */
+    public function viewed(Request $request, Car $car): Response
+    {
+        $this->countView($request, $car);
+
+        return response()->noContent();
+    }
+
+    /**
+     * Weergave tellen: zonder cookies of IP-adres. Bots en de ingelogde beheerder tellen niet
+     * mee. Buiten Eloquent om, zodat updated_at (en daarmee de sitemap) niet verandert.
+     */
+    private function countView(Request $request, Car $car): void
+    {
         if (! $request->user() && ! preg_match(self::BOTS, (string) $request->userAgent())) {
             DB::table('cars')->where('id', $car->id)->increment('views');
         }
-
-        return view('cars.show', ['car' => $car, 'related' => $this->related($car)]);
     }
 
     /**

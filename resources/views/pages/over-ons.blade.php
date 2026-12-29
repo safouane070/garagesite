@@ -1,56 +1,70 @@
+@php $about = config('brand.about'); @endphp
+
 <x-layouts.public title="Over ons"
     description="Volkswagen-, Audi- en premium occasions bij Autobedrijf Rijswijk. Bezoek onze showroom aan de Poldermeesterstraat in Rijswijk.">
 
-    <x-page-hero title="Autobedrijf Rijswijk"
-        intro="Volkswagen-, Audi- en premium occasions aan de Poldermeesterstraat in Rijswijk."
-        image="images/site/kantoor.webp" alt="Ontvangstruimte in de showroom, met het RDW-erkend-bord" />
+    <x-page-hero title="Begonnen uit liefde voor auto's"
+        intro="Autobedrijf Rijswijk ontstond uit vriendschap en een passie voor auto's. Vandaag staan er vooral Volkswagens, Audi's en andere Duitse merken voor de deur."
+        image="images/site/q8" alt="Grijze Audi Q8 voor de showroom van Autobedrijf Rijswijk" position="50% 50%" />
 
-    <section class="container-x py-12 lg:py-16">
-        <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
-            <div class="lg:col-span-7">
-                <h2 class="font-display text-2xl font-bold text-cream">Bekijk de auto's in onze showroom</h2>
-                <div class="mt-4 space-y-4 leading-relaxed text-cream/70">
-                    <p>
-                        Onze voorraad bestaat vooral uit Volkswagen-, Audi- en andere Duitse occasions.
-                        Op de site vind je per auto de prijs, kilometerstand, uitrusting en foto's.
-                        In de showroom kun je de auto bekijken en een proefrit maken.
-                    </p>
-                    <p>
-                        We zijn BOVAG-erkend en rekenen geen afleverkosten. Je kunt bij ons ook
-                        je huidige auto inruilen of de mogelijkheden voor financiering bespreken.
-                    </p>
-                    <p>
-                        Bel even voordat je langskomt. Dan kunnen we controleren of de auto er nog is
-                        en tijd vrijmaken voor je bezoek.
-                    </p>
-                </div>
-
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('cars.index') }}" class="btn btn-primary">Bekijk het aanbod <x-icon name="arrow-right" class="h-4 w-4" /></a>
-                    <a href="{{ route('contact') }}" class="btn btn-outline">Kom langs</a>
-                </div>
+    {{-- Cijfers als zin, niet als rij losse tellers. --}}
+    <section class="band-light">
+        <div class="container-x py-16 lg:py-28">
+            <p class="max-w-5xl font-display text-3xl font-bold leading-[1.15] tracking-tight [text-wrap:balance] sm:text-4xl lg:text-[3.4rem] lg:leading-[1.08]">
+                Ruim <span class="text-brass-500">{{ number_format($about['cars_sold'], 0, ',', '.') }} auto's</span> verkocht in meer dan {{ $about['years'] === 8 ? 'acht' : $about['years'] }} jaar. Van een Polo voor het eerste rijbewijs tot een RS Q8.
+            </p>
+            <div class="mt-10 grid gap-x-16 gap-y-6 text-lg leading-relaxed text-ink/75 lg:mt-14 lg:grid-cols-2">
+                <p>Bij ons hoor je het hele verhaal van een auto: waar hij vandaan komt, wat eraan gedaan is en hoe we op de prijs komen. Je maakt een proefrit en we lopen samen de punten na die ertoe doen.</p>
+                <p>Vinden we de juiste auto niet in onze eigen voorraad? Dan zoeken we via ons netwerk verder. En je oude auto kun je inruilen of gewoon aan ons verkopen.</p>
             </div>
-
-            <aside class="lg:col-span-5" aria-labelledby="showroom-details">
-                <h2 id="showroom-details" class="font-display text-xl font-semibold text-cream">Bezoek de showroom</h2>
-                <dl class="mt-5 divide-y divide-hairline border-y border-hairline text-sm">
-                    <div class="py-4">
-                        <dt class="text-cream/60">Adres</dt>
-                        <dd class="mt-1 text-cream">{{ config('brand.contact.address') }}</dd>
-                    </div>
-                    <div class="py-4">
-                        <dt class="text-cream/60">Openingstijden</dt>
-                        <dd class="mt-1 text-cream">{{ config('brand.contact.hours') }}</dd>
-                    </div>
-                    <div class="py-4">
-                        <dt class="text-cream/60">Bel voor een bezoek</dt>
-                        <dd class="mt-1"><a href="tel:{{ config('brand.contact.phone_href') }}" class="text-brass-300 hover:underline">{{ config('brand.contact.phone') }}</a></dd>
-                    </div>
-                </dl>
-            </aside>
         </div>
     </section>
 
-    {{-- Echte klantstemmen i.p.v. een rij losse cijfers: zij noemen de mensen achter de zaak. --}}
-    <x-home.reviews />
+    {{-- Eigen foto's, tot de rand. --}}
+    <section class="grid grid-cols-2 gap-1.5 bg-ink py-1.5 lg:h-[40rem] lg:grid-cols-12 lg:grid-rows-2" aria-label="Foto's van de showroom">
+        @foreach ([
+            ['kantoor', 'Ontvangstruimte met het bord RDW erkend', 'col-span-2 aspect-[4/3] lg:col-span-6 lg:row-span-2', '(min-width: 1024px) 50vw, 100vw', '70% 60%'],
+            ['vw-specialist', 'Medewerker in een jas met het embleem Volkswagen Specialist', 'aspect-square lg:col-span-3 lg:row-span-2', '(min-width: 1024px) 45vw, 60vw', '92% 50%'],
+            ['golf-r', 'Zwarte Volkswagen Golf R naast het BOVAG-bord', 'aspect-square lg:col-span-3', '(min-width: 1024px) 28vw, 60vw', '60% 60%'],
+            ['interieur', 'Interieur van een Audi RS3', 'max-lg:hidden lg:col-span-3', '(min-width: 1024px) 28vw, 1px', '60% 40%'],
+        ] as [$name, $alt, $span, $sizes, $position])
+            <div class="overflow-hidden lg:aspect-auto {{ $span }}">
+                <x-photo src="images/site/{{ $name }}" :alt="$alt" :sizes="$sizes" :position="$position" class="h-full w-full object-cover" />
+            </div>
+        @endforeach
+    </section>
+
+    <section class="container-x grid gap-10 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
+        <h2 class="font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight text-white sm:text-4xl lg:col-span-4">Waar je op kunt rekenen</h2>
+        <dl class="border-t border-hairline lg:col-span-8">
+            @foreach ([
+                ['BOVAG', config('brand.trust.warranty_months') . ' maanden garantie op je auto, volgens de voorwaarden van BOVAG.'],
+                ['RDW erkend', 'Een erkend bedrijf bij de Rijksdienst voor het Wegverkeer.'],
+                ['Volkswagen-specialist', 'De meeste auto\'s in onze voorraad komen van Volkswagen, Audi, SEAT en CUPRA. Die kennen we het best.'],
+                ['Eén prijs', 'Geen afleverkosten achteraf. APK en een onderhoudsbeurt zitten erbij.'],
+            ] as [$term, $text])
+                <div class="grid gap-x-8 gap-y-1 border-b border-hairline py-5 sm:grid-cols-[minmax(0,14rem)_1fr]">
+                    <dt class="font-display text-xl font-semibold text-cream">{{ $term }}</dt>
+                    <dd class="leading-relaxed text-cream/75">{{ $text }}</dd>
+                </div>
+            @endforeach
+        </dl>
+    </section>
+
+    {{-- Echte klantstemmen: zij noemen de mensen achter de zaak. --}}
+    <x-home.reviews class="border-t border-hairline" />
+
+    <section class="border-t border-hairline bg-graphite-800">
+        <div class="container-x flex flex-col gap-8 py-14 lg:flex-row lg:items-center lg:justify-between lg:py-20">
+            <div>
+                <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">Kom een keer kijken</h2>
+                <p class="mt-3 text-cream/75">{{ config('brand.contact.address') }}. Bel even vooraf, dan houden we tijd voor je vrij.</p>
+                <x-open-status class="mt-4" />
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="tel:{{ config('brand.contact.phone_href') }}" class="btn btn-primary"><x-icon name="phone" class="h-4 w-4" /> {{ config('brand.contact.phone') }}</a>
+                <a href="{{ route('contact') }}" class="btn btn-outline">Route en openingstijden</a>
+            </div>
+        </div>
+    </section>
 </x-layouts.public>

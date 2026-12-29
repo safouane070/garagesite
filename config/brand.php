@@ -11,7 +11,7 @@
 | aanpast in plaats van verspreid door de blade-bestanden.
 |
 | De waarden hieronder zijn de ECHTE gegevens van de zaak (contact, uren,
-| Google-score 4,7 · 227 reviews, FinancialLease-feed). Verandert er iets bij
+| Google-score 4,8 · 286 reviews, FinancialLease-feed). Verandert er iets bij
 | de zaak, dan hier bijwerken — of via de BRAND_*-keys in .env.
 |
 */
@@ -44,12 +44,27 @@ return [
 
     // Openingstijden per dag. Losse "note" voor de "bel even vooraf"-melding.
     'opening_hours' => [
-        'note' => 'Bel altijd even voordat u langskomt, zodat we tijd voor u kunnen vrijmaken.',
+        'note' => 'Bel altijd even voordat je langskomt, dan maken we tijd voor je vrij.',
         'days' => [
-            ['label' => 'Maandag t/m vrijdag', 'value' => '09:00 – 18:00'],
-            ['label' => 'Zaterdag',            'value' => '09:00 – 18:00'],
-            ['label' => 'Zondag',              'value' => 'Op afspraak'],
+            // weekdays (1 = maandag) en hours voeden "Nu open" op de contactpagina; value is de tekst ernaast.
+            ['label' => 'Maandag t/m vrijdag', 'value' => '09:00 – 18:00', 'weekdays' => [1, 2, 3, 4, 5], 'hours' => ['09:00', '18:00']],
+            ['label' => 'Zaterdag',            'value' => '09:00 – 18:00', 'weekdays' => [6], 'hours' => ['09:00', '18:00']],
+            ['label' => 'Zondag',              'value' => 'Op afspraak', 'weekdays' => [7], 'hours' => null],
         ],
+        // Afwijkende dagen: datum => [open, dicht], of null voor gesloten. Verschijnen twee weken
+        // vooraf op de contactpagina. Bron: de melding bovenaan autobedrijfrijswijk.nl (29 dec 2026).
+        'special' => [
+            '2026-12-31' => ['09:30', '18:00'],
+            '2027-01-01' => ['12:00', '18:00'],
+        ],
+    ],
+
+    // Cijfers die de zaak zelf op autobedrijfrijswijk.nl noemt (29 dec 2026).
+    'about' => ['cars_sold' => 1200, 'years' => 8],
+
+    'social' => [
+        'Instagram' => 'https://www.instagram.com/autobedrijfrijswijk/',
+        'Facebook' => 'https://www.facebook.com/autobedrijfrijswijk',
     ],
 
     // Google Maps: de zoekopdracht voor de "route"-knop en de embed-kaart.
@@ -68,10 +83,10 @@ return [
     // van de zaak). Werk deze bij wanneer Google het aantal aanpast, en vul de
     // exacte review-URL in (Google Bedrijfsprofiel → "Reviews delen").
     'reviews' => [
-        'rating' => (float) env('BRAND_REVIEW_RATING', 4.7),
-        'count' => (int) env('BRAND_REVIEW_COUNT', 227),
+        'rating' => (float) env('BRAND_REVIEW_RATING', 4.8),
+        'count' => (int) env('BRAND_REVIEW_COUNT', 286),
         // Echte Google-bedrijfslink (CID van het Google-profiel — opent de zaak
-        // met reviews). Geverifieerd op Google Maps: 4,7 · 227 reviews.
+        // met reviews). Stand op 29 dec 2026: 4,8 · 286 reviews.
         'url' => env('BRAND_REVIEW_URL', 'https://www.google.com/maps?cid=12874092222779176954'),
         // Publieke Trustindex-widget-ID van de zaak — databron voor
         // `php artisan reviews:fetch`, dat de echte reviews ophaalt en cachet.

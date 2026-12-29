@@ -28,6 +28,9 @@ RUN { \
         echo 'opcache.validate_timestamps=0'; \
     } > /usr/local/etc/php/conf.d/opcache-prod.ini
 
+# Zie docker/apache-drukte.conf: bij drukte wachten bezoekers even in plaats van dat het geheugen volloopt.
+COPY docker/apache-drukte.conf /etc/apache2/conf-enabled/drukte.conf
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
@@ -51,8 +54,8 @@ ENV APP_ENV=staging \
     QUEUE_CONNECTION=sync \
     MAIL_MAILER=log \
     LOG_CHANNEL=stderr \
-    SESSION_DRIVER=database \
-    CACHE_STORE=database \
+    SESSION_DRIVER=file \
+    CACHE_STORE=file \
     FILESYSTEM_DISK=local \
     SYNC_CRON="0 * * * *" \
     SYNC_MAX_PHOTOS=12

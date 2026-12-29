@@ -1,0 +1,74 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\CarStatus;
+use App\Models\Car;
+use App\Support\OpeningHours;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
+use Tests\TestCase;
+
+/** De drukste pagina's mogen niet bij elk bezoek opnieuw opgebouwd worden, maar nooit een oude prijs tonen. */
+class StockCacheTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_busy_pages_build_their_cards_once_and_follow_every_change(): void
+    {
+        $car = Car::factory()->create(['status' => CarStatus::Available, 'price' => 24950, 'mileage' => 40000, 'year' => now()->year - 2]);
+
+        $rendered = 0;
+        View::composer('components.car-card', function () use (&$rendered) {
+            $rendered++;
+        });
+
+        foreach (['home', 'cars.index', 'financial-lease'] as $route) {
+            $this->get(route($route))->assertOk()->assertSee('€ 24.950');
+            $first = $rendered;
+            $this->get(route($route))->assertOk()->assertSee('€ 24.950');
+            $this->assertSame($first, $rendered, "{$route} bouwt de kaarten opnieuw op");
+        }
+
+        DB::table('cars')->where('id', $car->id)->update(['price' => 21500]);
+        foreach (['home', 'cars.index', 'financial-lease'] as $route) {
+            $this->get(route($route))->assertOk()->assertSee('€ 21.500')->assertDontSee('€ 24.950');
+        }
+
+        DB::table('cars')->where('id', $car->id)->update(['status' => 'sold']);
+        foreach (['home', 'cars.index', 'financial-lease'] as $route) {
+            $this->get(route($route))->assertOk()->assertDontSee('€ 21.500');
+        }
+    }
+
+    public function test_services_page_counts_the_real_stock_per_brand(): void
+    {
+        Car::factory()->count(2)->create(['status' => CarStatus::Available, 'brand' => 'Audi']);
+        Car::factory()->create(['status' => CarStatus::Available, 'brand' => 'Volkswagen']);
+        Car::factory()->create(['status' => CarStatus::Sold, 'brand' => 'Audi']);
+
+        $this->assertSame(['Audi' => 2, 'Volkswagen' => 1], Car::stockByBrand());
+        $this->get(route('diensten'))->assertOk()->assertSee("Bekijk alle 3 auto's", false);
+    }
+
+    public function test_opening_status_follows_the_clock_and_special_days(): void
+    {
+        config(['brand.opening_hours.special' => ['2026-12-31' => ['09:30', '18:00'], '2027-01-04' => null]]);
+
+        foreach ([
+            '2026-12-30 09:00' => [true, 'Nu open, tot 18:00'],
+            '2026-12-30 18:00' => [false, 'Nu gesloten, morgen open vanaf 09:30'],
+            '2026-12-31 09:10' => [false, 'Vandaag open vanaf 09:30'],
+            '2027-01-02 19:00' => [false, 'Nu gesloten, dinsdag open vanaf 09:00'], // zondag dicht, maandag afwijkend dicht
+        ] as $time => [$open, $text]) {
+            $this->travelTo($time);
+            $this->assertSame(['open' => $open, 'text' => $text], OpeningHours::status(), $time);
+        }
+
+        $this->travelTo('2026-12-30 12:00');
+        $this->get(route('contact'))->assertOk()->assertSee('Donderdag 31 december')->assertSee('09:30 – 18:00');
+        $this->travelTo('2027-02-01 12:00');
+        $this->get(route('contact'))->assertOk()->assertDontSee('Aangepaste openingstijden');
+    }
+}

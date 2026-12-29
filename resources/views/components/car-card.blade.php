@@ -1,7 +1,8 @@
 {{-- priority: eerste kaart bovenaan de pagina (de grootste zichtbare foto, LCP) meteen laden.
      eager: ook op het eerste scherm; niet wachten tot de browser de pagina heeft ingedeeld. --}}
 {{-- later: kaart voorbij de eerste pagina; de aanbodfilter (car-catalog.js) toont hem wanneer nodig. --}}
-@props(['car', 'priority' => false, 'eager' => false, 'later' => false])
+{{-- rail: in een swipe-strook (.car-rail) staat de foto ook op een telefoon boven de tekst. --}}
+@props(['car', 'priority' => false, 'eager' => false, 'later' => false, 'rail' => false])
 
 @php
     use App\Enums\CarStatus;
@@ -27,7 +28,10 @@
    data-mileage="{{ $car->mileage }}"
    data-featured="{{ $car->is_featured ? 1 : 0 }}"
    data-created="{{ optional($car->created_at)->timestamp ?? $car->id }}"
-   class="group relative grid grid-cols-[minmax(0,42%)_minmax(0,1fr)] items-center gap-x-3.5 rounded-[4px] transition-transform duration-200 ease-premium active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:ring-offset-ink sm:block">
+   @class([
+       'group relative rounded-[4px] transition-transform duration-200 ease-premium active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:ring-offset-ink sm:block',
+       $rail ? 'block' : 'grid grid-cols-[minmax(0,42%)_minmax(0,1fr)] items-center gap-x-3.5',
+   ])>
 
     {{-- Foto --}}
     <div class="relative aspect-[4/3] overflow-hidden rounded-[4px] bg-graphite-800">
@@ -35,7 +39,7 @@
             {{-- Miniatuur; de browser pakt zelf de grote foto op een scherp scherm. 30vw (echt: ±38vw):
                  dan neemt een 3x-telefoon de 400 px-foto (ruim 2x scherpte) en niet de 640 px. --}}
             <img src="{{ $cover->thumbUrl() }}"
-                 @if ($srcset = $cover->srcset(1024)) srcset="{{ $srcset }}" sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, 30vw" @endif
+                 @if ($srcset = $cover->srcset(1024)) srcset="{{ $srcset }}" sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, {{ $rail ? '50vw' : '30vw' }}" @endif
                  @if ($cover->width) width="{{ $cover->width }}" height="{{ $cover->height }}" @endif
                  alt="{{ $car->title() }} · {{ $car->year }}, {{ $car->color }}"
                  @if ($priority) fetchpriority="high" @elseif (! $eager) loading="lazy" @endif decoding="async"
@@ -55,7 +59,7 @@
         @endif
     </div>
 
-    <div class="min-w-0 sm:mt-3">
+    <div @class(['min-w-0 sm:mt-3', 'mt-3' => $rail])>
         {{-- Merk/model + uitvoering --}}
         <h3 class="break-words font-display text-[1.05rem] font-semibold leading-tight text-cream sm:truncate">
             {{ $car->brand }} {{ $car->model }}

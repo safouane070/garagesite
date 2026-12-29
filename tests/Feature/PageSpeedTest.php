@@ -119,15 +119,33 @@ class PageSpeedTest extends TestCase
         Storage::disk('public')->assertExists('cars/oud/sm/foto.webp');
     }
 
-    /** Vooraf laden is geen bezoek: autopagina's (die weergaven tellen) horen er niet bij. */
-    public function test_prefetch_never_includes_car_pages(): void
+    /** Klaarzetten bij het aanwijzen van een link is geen weergave; echt openen wel, en maar één keer. */
+    public function test_a_prepared_car_page_counts_only_once_it_is_opened(): void
+    {
+        $car = $this->carWithPhotos(1, primary: 0);
+        $url = route('cars.viewed', $car);
+        $browser = ['User-Agent' => 'Mozilla/5.0 Chrome/140.0'];
+
+        $this->get(route('cars.show', $car), $browser + ['Sec-Purpose' => 'prefetch;prerender'])->assertOk()->assertSee('sendBeacon', false);
+        $this->assertSame(0, (int) $car->fresh()->views);
+
+        $this->post($url, [], $browser)->assertNoContent();
+        $this->assertSame(1, (int) $car->fresh()->views);
+
+        // Gewoon geopend: de server telt zelf, de pagina meldt zich niet nog eens.
+        $this->get(route('cars.show', $car), $browser)->assertOk()->assertDontSee('sendBeacon', false);
+        $this->assertSame(2, (int) $car->fresh()->views);
+    }
+
+    /** Alleen gewone pagina's klaarzetten: nooit beheer, inloggen of iets dat gegevens wijzigt. */
+    public function test_only_public_pages_are_prepared_in_advance(): void
     {
         $html = $this->get(route('home'))->assertOk()->getContent();
         preg_match('#<script type="speculationrules">(.*?)</script>#s', $html, $m);
-        $paths = json_decode($m[1], true)['prefetch'][0]['where']['href_matches'];
+        $paths = json_decode($m[1], true)['prerender'][0]['where']['href_matches'];
 
-        $this->assertContains('/aanbod', $paths);
-        $this->assertSame([], array_filter($paths, fn ($p) => str_contains($p, '*') || str_starts_with($p, '/aanbod/')));
+        $this->assertContains('/aanbod/*', $paths);
+        $this->assertSame([], array_filter($paths, fn ($p) => $p === '/*' || preg_match('#admin|login|profile#', $p)));
     }
 
     public function test_every_responsive_image_on_the_public_pages_exists(): void

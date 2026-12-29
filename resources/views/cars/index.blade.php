@@ -2,7 +2,7 @@
 <div x-data="carCatalog({
         priceMin: {{ $priceMin }}, priceMax: {{ $priceMax }},
         yearMin: {{ $yearMin }}, yearMax: {{ $yearMax }},
-        total: {{ $cars->count() }}, perPage: {{ $perPage }}
+        total: {{ $total }}, perPage: {{ $perPage }}
      })">
     @push('head')
         {{-- Zonder JavaScript is er geen "Toon meer"-knop: dan alle kaarten tonen. --}}
@@ -25,8 +25,8 @@
             <div class="mt-3 flex items-center gap-3 text-sm text-cream/70 sm:mt-4">
                 <span class="inline-flex items-baseline gap-1.5">
                     {{-- Tekst staat al in de HTML: anders verspringt de pagina zodra Alpine start. --}}
-                    <span class="text-lg font-bold text-cream tabular" x-text="count">{{ $cars->count() }}</span>
-                    <span x-text="count === 1 ? 'auto' : 'auto\'s'">{{ $cars->count() === 1 ? 'auto' : "auto's" }}</span>
+                    <span class="text-lg font-bold text-cream tabular" x-text="count">{{ $total }}</span>
+                    <span x-text="count === 1 ? 'auto' : 'auto\'s'">{{ $total === 1 ? 'auto' : "auto's" }}</span>
                 </span>
                 <span class="h-1 w-1 rounded-full bg-brass-500"></span>
                 <span x-show="!hasActiveFilters">op voorraad</span>

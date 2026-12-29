@@ -51,7 +51,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html lang="nl" class="motion-safe:scroll-smooth">
+<html lang="nl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -80,7 +80,6 @@
     <script type="application/ld+json">
         {!! json_encode($organizationLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
     </script>
-
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if (config('brand.analytics.plausible_domain'))
@@ -227,11 +226,11 @@
     {{-- Zwevende WhatsApp-knop, site-breed --}}
     <x-whatsapp-button floating :text="$whatsappText" @class(['max-lg:hidden' => $actionBar]) />
 
-    {{-- Pagina's alvast ophalen zodra iemand een link aanwijst: doorklikken voelt dan direct. Bewust
-         zonder de autopagina's: die tellen weergaven, en vooraf laden is geen bezoek. --}}
+    {{-- De volgende pagina staat al klaar zodra iemand een link aanwijst: doorklikken is dan direct.
+         Een voorbereide autopagina telt pas als weergave wanneer hij echt geopend wordt (zie cars.viewed). --}}
     <script type="speculationrules">
-        {!! json_encode(['prefetch' => [[
-            'where' => ['href_matches' => array_map(fn ($name) => route($name, absolute: false), array_keys($pages))],
+        {!! json_encode(['prerender' => [[
+            'where' => ['href_matches' => [...array_map(fn ($name) => route($name, absolute: false), array_keys($pages)), route('cars.index', absolute: false).'/*', route('cars.index', absolute: false).'?*']],
             'eagerness' => 'moderate',
         ]]], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}
     </script>

@@ -1,7 +1,7 @@
 @props(['title' => 'Beheer'])
 
 <!DOCTYPE html>
-<html lang="nl" class="motion-safe:scroll-smooth">
+<html lang="nl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

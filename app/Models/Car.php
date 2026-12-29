@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CarStatus;
 use App\Support\CarDescription;
 use App\Support\Equipment;
+use App\Support\StockCache;
 use Database\Factories\CarFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,6 +37,18 @@ class Car extends Model
         'id', 'slug', 'brand', 'model', 'variant', 'year', 'price', 'mileage', 'fuel_type', 'transmission',
         'color', 'body_type', 'status', 'is_featured', 'vat_deductible', 'created_at',
     ];
+
+    /**
+     * Aantal auto's in het aanbod per merk, grootste eerst.
+     *
+     * @return array<string, int>
+     */
+    public static function stockByBrand(): array
+    {
+        return StockCache::remember('merken', fn () => [
+            'brands' => static::where('status', '!=', CarStatus::Sold->value)->pluck('brand')->countBy()->sortDesc()->all(),
+        ])['brands'];
+    }
 
     /** Labels voor de losse spec-velden in het adminformulier. */
     public const SPEC_FIELDS = [

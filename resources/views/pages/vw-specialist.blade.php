@@ -3,7 +3,7 @@
 
     <x-page-hero title="De Volkswagen-specialist van Rijswijk"
         intro="Volkswagen, Audi, SEAT, CUPRA en Škoda vormen een groot deel van onze voorraad. Bekijk hieronder het aanbod per merk."
-        image="images/site/vw-specialist.webp" alt="Medewerker in een jas met het embleem Volkswagen Specialist" position="60% 40%" />
+        image="images/site/vw-specialist" alt="Medewerker in een jas met het embleem Volkswagen Specialist" position="60% 40%" />
 
     <section class="container-x py-12 lg:py-16">
         <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">

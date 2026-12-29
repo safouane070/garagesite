@@ -405,4 +405,13 @@
             </div>
         </div>
     @endif
+    @if ($prepared)
+        {{-- Deze pagina is vooraf klaargezet: de weergave telt pas als hij in beeld komt. --}}
+        <script>
+            (() => {
+                const seen = () => navigator.sendBeacon(@js(route('cars.viewed', $car)), new URLSearchParams({ _token: @js(csrf_token()) }));
+                document.prerendering ? document.addEventListener('prerenderingchange', seen, { once: true }) : seen();
+            })();
+        </script>
+    @endif
 </x-layouts.public>

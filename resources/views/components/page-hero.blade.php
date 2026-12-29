@@ -1,35 +1,32 @@
 @props(['title', 'intro' => null, 'image' => null, 'alt' => '', 'position' => 'center'])
 
-{{-- Geen label boven de kop: de kop draagt de pagina zelf. Met een foto (de eigen beelden van de
-     zaak) staat die rechts op groot scherm en onder de intro op een telefoon: de subpagina's waren
-     tot nu toe alleen tekst op donker. --}}
-<section class="border-b border-hairline">
-    <div @class(['container-x py-14 lg:py-20', 'grid items-center gap-10 lg:grid-cols-12 lg:gap-14' => $image])>
-        <div @class(['lg:col-span-6' => $image])>
-            <h1 class="max-w-3xl font-display text-4xl font-bold uppercase leading-[1.02] tracking-tight text-cream sm:text-5xl">
-                {{ $title }}
-            </h1>
+{{-- Met een foto (eigen beeld van de zaak) loopt die door tot de rand van het scherm: naast de tekst
+     op een groot scherm, erboven op een telefoon. Geen label boven de kop. --}}
+@if ($image)
+    <section class="relative overflow-hidden border-b border-hairline lg:flex lg:min-h-[36rem] lg:items-center">
+        <div class="relative aspect-[16/11] sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:left-[46%] lg:right-0 lg:aspect-auto">
+            <x-photo :src="$image" :alt="$alt" :position="$position" priority sizes="(min-width: 1024px) 54vw, 67vw"
+                     class="h-full w-full object-cover" />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent lg:bg-gradient-to-r lg:from-ink lg:via-ink/15 lg:to-transparent"></div>
+        </div>
+        <div class="container-x relative -mt-10 pb-12 sm:-mt-14 lg:mt-0 lg:py-20">
+            <div class="lg:max-w-[34rem]">
+                <h1 class="font-display text-4xl font-bold uppercase leading-[1.02] tracking-tight text-white [text-wrap:balance] sm:text-5xl lg:text-6xl">{{ $title }}</h1>
+                @if ($intro)
+                    <p class="mt-5 max-w-xl text-lg leading-relaxed text-cream/80">{{ $intro }}</p>
+                @endif
+                {{ $slot }}
+            </div>
+        </div>
+    </section>
+@else
+    <section class="border-b border-hairline">
+        <div class="container-x py-14 lg:py-20">
+            <h1 class="max-w-3xl font-display text-4xl font-bold uppercase leading-[1.02] tracking-tight text-cream sm:text-5xl">{{ $title }}</h1>
             @if ($intro)
                 <p class="mt-5 max-w-2xl text-lg leading-relaxed text-cream/70">{{ $intro }}</p>
             @endif
             {{ $slot }}
         </div>
-        @if ($image)
-            <div class="lg:col-span-6">
-                {{-- Naast elke foto (naam.webp) staan naam-800.webp en dezelfde twee als .avif (kleiner, voor
-                     browsers die dat kennen). 67vw: ±2x scherpte is op een telefoon genoeg. --}}
-                @php
-                    $base = asset(\Illuminate\Support\Str::beforeLast($image, '.webp'));
-                    $sizes = '(min-width: 1024px) 36rem, 67vw';
-                @endphp
-                <picture>
-                <source type="image/avif" srcset="{{ $base }}-800.avif 800w, {{ $base }}.avif 1000w" sizes="{{ $sizes }}">
-                <img src="{{ $base }}.webp" srcset="{{ $base }}-800.webp 800w, {{ $base }}.webp 1000w" sizes="{{ $sizes }}"
-                     alt="{{ $alt }}" width="1000" height="750" fetchpriority="high" decoding="async"
-                     style="object-position: {{ $position }}"
-                     class="photo-fx aspect-[4/3] w-full rounded-[4px] object-cover shadow-[0_24px_60px_-28px_rgba(0,0,0,0.85)]">
-                </picture>
-            </div>
-        @endif
-    </div>
-</section>
+    </section>
+@endif

@@ -4,11 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Enums\CarStatus;
 use App\Models\Car;
+use App\Support\StockCache;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
     public function index(): View
+    {
+        return view('home', StockCache::remember('home', $this->stock(...)));
+    }
+
+    /** De autokaarten (als HTML) en de voorraad voor de zoekbalk in de hero. */
+    private function stock(): array
     {
         // Uitgelichte occasions voor de highlight-sectie.
         $featured = Car::available()
@@ -19,7 +26,7 @@ class HomeController extends Controller
             ->get();
 
         // Nieuwste binnengekomen auto's — exclusief wat al bij de aanraders staat.
-        // Rail "Net binnengereden" onder de aanraders. Een prijs-/
+        // "Net binnengereden" onder de aanraders: twee rijen van vier. Een prijs-/
         // kilometerdrempel houdt ze in lijn met de premium-toon.
         $newest = Car::available()
             ->whereNotIn('id', $featured->pluck('id'))
@@ -27,7 +34,7 @@ class HomeController extends Controller
             ->where('mileage', '<=', 200000)
             ->with('primaryImage')
             ->latest()
-            ->take(11)
+            ->take(8)
             ->get();
 
         // Voor de zoekbalk in de hero: merk + prijs van de actuele voorraad,
@@ -36,6 +43,10 @@ class HomeController extends Controller
             ->get(['brand', 'price'])
             ->map(fn (Car $c) => [$c->brand, (int) $c->price]);
 
-        return view('home', compact('featured', 'newest', 'stockIndex'));
+        return [
+            'featured' => view('cars.partials.teaser-cards', ['cars' => $featured])->render(),
+            'newest' => view('cars.partials.teaser-cards', ['cars' => $newest])->render(),
+            'stockIndex' => $stockIndex->all(),
+        ];
     }
 }

@@ -50,9 +50,9 @@ export default {
             },
             fontFamily: {
                 // Display: koppen, prijzen, het merkembleem.
-                display: ['"Space Grotesk Variable"', '"Space Grotesk"', ...defaultTheme.fontFamily.sans],
+                display: ['"Space Grotesk Variable"', '"Space Grotesk"', '"Space Grotesk Reserve"', ...defaultTheme.fontFamily.sans],
                 // UI/lopende tekst.
-                sans: ['"Inter Variable"', 'Inter', ...defaultTheme.fontFamily.sans],
+                sans: ['"Inter Variable"', 'Inter', '"Inter Reserve"', ...defaultTheme.fontFamily.sans],
                 // Mono: technische spec-labels — geeft het "spec sheet"-karakter.
                 mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
             },

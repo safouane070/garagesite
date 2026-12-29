@@ -93,6 +93,29 @@ with sync_playwright() as p:
         check_page(page, name, "/financial-lease")
         expect(page.locator("iframe").count() == 0, name, "lease-widget laadt zonder klik")
 
+        # Rekenhulp: zelfde bedrag als de autokaarten (Car::monthlyFrom), en beide schuiven doen mee.
+        monthly = lambda: page.inner_text("#rekenen [aria-live]").replace("\xa0", " ")
+        expect(monthly() == "€ 345 p/m", name, f"rekenhulp start verkeerd: {monthly()}")
+        page.locator("#lease-amount").fill("39500")
+        page.locator("#lease-down").fill("19500")
+        page.wait_for_timeout(100)
+        expect(monthly() == "€ 345 p/m", name, f"aanbetaling telt niet mee: {monthly()}")
+        page.wait_for_timeout(700)  # WebKit scrolt nog zacht door; dan mist de klik zijn doel
+        page.click("#rekenen label:has-text('36')")
+        page.wait_for_timeout(100)
+        expect(monthly() == "€ 579 p/m", name, f"looptijd telt niet mee: {monthly()}")
+
+        # Kenteken op /diensten: komt in het bericht te staan en nooit in het webadres.
+        page.goto(BASE + "/diensten", wait_until="networkidle")
+        page.fill("#plate", "ab-123-c")
+        page.fill("#km", "85.000")
+        page.click("button:has-text('Vraag wat je auto waard is')")
+        page.wait_for_timeout(300)
+        expect("Kenteken: AB-123-C" in page.input_value("#lead-message"), name, "kenteken staat niet in het bericht")
+        expect(page.input_value("#lead-type") == "inkoop", name, "onderwerp is niet 'Auto verkopen'")
+        expect(page.is_visible("h2:text-is('Verkoop je auto')"), name, "kop van het formulier wisselt niet mee")
+        expect("123" not in page.url, name, f"kenteken lekt in het webadres: {page.url}")
+
         # Aanbod-filter (Alpine-component uit resources/js): zoeken verlaagt het
         # aantal zichtbare auto's, wissen herstelt het.
         page.goto(BASE + "/aanbod", wait_until="networkidle")

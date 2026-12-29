@@ -56,8 +56,8 @@ class SiteReviewFixesTest extends TestCase
     public function test_financial_lease_page_has_a_real_example_and_faq(): void
     {
         $this->get(route('financial-lease'))->assertOk()
-            ->assertSee('Leasebedrag € 20.000')
-            ->assertSee('€ 345 p/m', false)
+            ->assertSeeText('Leasebedrag € 20.000')
+            ->assertSeeText('€ 345 p/m')
             ->assertSee('Wat is een slottermijn?')
             ->assertSee('excl. btw')
             ->assertSee('10,5% rente');
