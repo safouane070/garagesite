@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\CarStatus;
 use App\Http\Controllers\Admin\CarController as AdminCarController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\Auth\TwoFactorController;
@@ -10,7 +9,6 @@ use App\Http\Controllers\LeadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SitemapController;
 use App\Models\Car;
-use App\Support\StockCache;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -43,18 +41,8 @@ Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 // Statische inhoudspagina's (lezen zelf uit config/brand.php + shared components).
 Route::view('/diensten', 'pages.diensten')->name('diensten');
-// Eigen voorraad met leaseprijs (Car::monthlyFrom), aanraders voorop.
-Route::get('/financial-lease', fn () => view('pages.financial-lease', StockCache::remember('lease', function () {
-    $cars = Car::available()->where('price', '>=', config('brand.finance.lease.min_price'))
-        ->where('year', '>=', now()->year - config('brand.finance.lease.max_age'))
-        ->with('primaryImage')->orderByDesc('is_featured')->latest()->get();
-
-    return [
-        'leaseCars' => view('cars.partials.teaser-cards', ['cars' => $cars->take(6)])->render(),
-        'prices' => Car::where('status', '!=', CarStatus::Sold->value)->pluck('price')->map(fn ($p) => (int) $p)->all(),
-    ];
-})))->name('financial-lease');
-Route::view('/volkswagen-specialist', 'pages.vw-specialist')->name('vw-specialist');
+Route::get('/financial-lease', [CarController::class, 'lease'])->name('financial-lease');
+Route::get('/volkswagen-specialist', [CarController::class, 'volkswagen'])->name('vw-specialist');
 Route::view('/over-ons', 'pages.over-ons')->name('over-ons');
 Route::view('/contact', 'pages.contact')->name('contact');
 Route::view('/algemene-voorwaarden', 'pages.voorwaarden')->name('voorwaarden');

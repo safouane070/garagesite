@@ -35,8 +35,7 @@ class HomeController extends Controller
             $featured = $featured->concat($extra->take(self::ROW - $featured->count()));
         }
 
-        // Nieuwste binnengekomen auto's — exclusief wat al bij de aanraders staat.
-        // "Net binnengereden" onder de aanraders. Een prijs-/
+        // Net binnengereden: de nieuwste auto's die nog niet bij de aanraders staan. Een prijs- en
         // kilometerdrempel houdt ze in lijn met de premium-toon.
         $newest = Car::available()
             ->whereNotIn('id', $featured->pluck('id'))

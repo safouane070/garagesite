@@ -7,7 +7,6 @@
     'icon' => 'map-pin',
     'fallbackUrl' => null,      // werkt ook zonder JS / zonder laden
     'fallbackLabel' => null,
-    'image' => null,            // foto achter de uitleg, bv. 'images/site/rs3' (zie x-photo)
 ])
 
 {{-- Externe inhoud (kaart, partner-widget) laadt pas na een klik: zonder
@@ -18,10 +17,7 @@
                 style="height: {{ $height }}; border: 0" referrerpolicy="no-referrer-when-downgrade"></iframe>
     </template>
 
-    <div x-show="! load" class="relative isolate flex flex-col items-center justify-center gap-4 bg-graphite-800 p-8 text-center" style="min-height: {{ $height }}">
-        @if ($image)
-            <x-photo :src="$image" alt="" sizes="100vw" class="absolute inset-0 -z-10 h-full w-full object-cover opacity-15" />
-        @endif
+    <div x-show="! load" class="flex flex-col items-center justify-center gap-4 bg-graphite-800 p-8 text-center" style="min-height: {{ $height }}">
         <span class="flex h-12 w-12 items-center justify-center rounded-full border border-brass-500/35 text-brass-400">
             <x-icon :name="$icon" class="h-6 w-6" />
         </span>

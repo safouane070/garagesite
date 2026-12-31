@@ -16,6 +16,9 @@ class CarController extends Controller
     /** Zoveel kaarten toont het aanbod per keer; de rest komt via "Toon meer auto's". */
     private const PER_PAGE = 24;
 
+    /** De merken van de Volkswagen-groep, geschreven zoals in de voorraad. */
+    private const VAG_BRANDS = ['Volkswagen', 'Audi', 'Cupra', 'SEAT', 'Škoda'];
+
     /** Crawlers en link-previews (WhatsApp, Facebook, …) zijn geen bezoekers. */
     private const BOTS = '/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|curl|wget|python|headless/i';
 
@@ -76,6 +79,39 @@ class CarController extends Controller
             'yearMin' => $yearMin,
             'yearMax' => $yearMax,
         ];
+    }
+
+    /** Financial lease: eigen voorraad met leaseprijs (Car::monthlyFrom), aanraders voorop. */
+    public function lease(): View
+    {
+        return view('pages.financial-lease', StockCache::remember('lease', function () {
+            $cars = Car::available()
+                ->where('price', '>=', config('brand.finance.lease.min_price'))
+                ->where('year', '>=', now()->year - config('brand.finance.lease.max_age'))
+                ->with('primaryImage')->orderByDesc('is_featured')->latest()->take(6)->get();
+
+            return [
+                'leaseCars' => view('cars.partials.teaser-cards', ['cars' => $cars])->render(),
+                'prices' => Car::where('status', '!=', CarStatus::Sold->value)->pluck('price')->map(fn ($p) => (int) $p)->all(),
+            ];
+        }));
+    }
+
+    /** Volkswagen-specialist: de VAG-merken die er echt staan, met foto en aantal, en de nieuwste Volkswagens. */
+    public function volkswagen(): View
+    {
+        return view('pages.vw-specialist', StockCache::remember('volkswagen', function () {
+            // Zelfde telling als het aanbod waar de tegels naartoe gaan: alles behalve verkocht.
+            $cars = Car::where('status', '!=', CarStatus::Sold->value)->whereIn('brand', self::VAG_BRANDS)
+                ->with('primaryImage')->latest()->get();
+            $brands = $cars->groupBy('brand')->sortByDesc->count();
+
+            return [
+                'tiles' => view('cars.partials.brand-tiles', ['brands' => $brands])->render(),
+                'newest' => view('cars.partials.teaser-cards', ['cars' => $cars->where('brand', 'Volkswagen')->take(8)])->render(),
+                'missing' => array_values(array_diff(self::VAG_BRANDS, $brands->keys()->all())),
+            ];
+        }));
     }
 
     /** Detailpagina met alle specs en de foto-carousel. */

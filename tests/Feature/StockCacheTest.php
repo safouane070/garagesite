@@ -68,7 +68,26 @@ class StockCacheTest extends TestCase
 
         $this->travelTo('2026-12-30 12:00');
         $this->get(route('contact'))->assertOk()->assertSee('Donderdag 31 december')->assertSee('09:30 – 18:00');
+        // Op de afwijkende dag zelf is dát "vandaag", niet de gewone weektijd erboven.
+        $this->travelTo('2026-12-31 12:00');
+        $html = $this->get(route('contact'))->assertOk()->getContent();
+        $this->assertSame(1, substr_count($html, '>vandaag<'));
+        $this->assertMatchesRegularExpression('/Donderdag 31 december\s*<span[^>]*>vandaag/', $html);
         $this->travelTo('2027-02-01 12:00');
         $this->get(route('contact'))->assertOk()->assertDontSee('Aangepaste openingstijden');
+    }
+
+    /** Nooit een merk aanbieden dat naar een lege lijst leidt (dat deed de knop "Škoda"). */
+    public function test_volkswagen_page_only_links_brands_that_are_in_stock(): void
+    {
+        Car::factory()->count(2)->create(['status' => CarStatus::Available, 'brand' => 'Volkswagen']);
+        Car::factory()->create(['status' => CarStatus::Sold, 'brand' => 'Škoda']);
+        Car::factory()->create(['status' => CarStatus::Available, 'brand' => 'BMW']);
+
+        $this->get(route('vw-specialist'))->assertOk()
+            ->assertSee(route('cars.index', ['brand' => 'Volkswagen']), false)
+            ->assertDontSee('brand=%C5%A0koda', false)
+            ->assertDontSee('brand=BMW', false)
+            ->assertSee('Zoek je een Audi, Cupra, SEAT of Škoda?');
     }
 }

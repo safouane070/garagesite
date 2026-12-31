@@ -10,8 +10,9 @@
             <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent lg:bg-gradient-to-r lg:from-ink lg:via-ink/15 lg:to-transparent"></div>
         </div>
         <div class="container-x relative -mt-10 pb-12 sm:-mt-14 lg:mt-0 lg:py-20">
-            <div class="lg:max-w-[34rem]">
-                <h1 class="font-display text-4xl font-bold uppercase leading-[1.02] tracking-tight text-white [text-wrap:balance] sm:text-5xl lg:text-6xl">{{ $title }}</h1>
+            {{-- 42vw: op een kleine laptop bleef de tekst anders niet van de foto af. --}}
+            <div class="lg:max-w-[min(34rem,42vw)]">
+                <h1 class="font-display text-4xl font-bold uppercase leading-[1.02] tracking-tight text-white [text-wrap:balance] sm:text-5xl xl:text-6xl">{{ $title }}</h1>
                 @if ($intro)
                     <p class="mt-5 max-w-xl text-lg leading-relaxed text-cream/80">{{ $intro }}</p>
                 @endif

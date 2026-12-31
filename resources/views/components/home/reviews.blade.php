@@ -25,7 +25,7 @@
      Telefoon: swipe-rail; desktop: de eerste drie naast elkaar. Lichte vlakken zonder rand. --}}
 <section {{ $attributes->merge(['class' => 'py-16 lg:py-24']) }}>
     <div class="container-x flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-        <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">
+        <h2 class="h-section text-white">
             Wat klanten zeggen
         </h2>
 

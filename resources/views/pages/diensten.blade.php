@@ -53,7 +53,7 @@
     <section id="inkoop" class="band-light scroll-mt-16">
         <div class="container-x grid gap-12 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
             <div class="lg:col-span-7">
-                <h2 class="font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight sm:text-4xl">Zo verkoop je je auto aan ons</h2>
+                <h2 class="h-section">Zo verkoop je je auto aan ons</h2>
                 <ol class="mt-10 space-y-8">
                     @foreach ([
                         ['Stuur kenteken en kilometerstand', 'Vertel er eerlijk bij wat er mankeert. Dan klopt de eerste inschatting en zijn er later geen verrassingen.'],
@@ -93,9 +93,9 @@
         </div>
         <div class="container-x lg:grid lg:grid-cols-2">
             <div class="py-12 lg:col-start-2 lg:py-20 lg:pl-16">
-                <h2 class="font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight text-white sm:text-4xl">Een occasion kopen</h2>
+                <h2 class="h-section text-white">Een occasion kopen</h2>
                 <p class="mt-4 max-w-lg leading-relaxed text-cream/75">Elke auto staat online met prijs, kilometerstand, uitrusting en foto's. In de showroom kun je hem bekijken en een proefrit maken. Dit zit bij de prijs in:</p>
-                <ul class="mt-6 grid max-w-lg gap-x-8 gap-y-3 text-cream sm:grid-cols-2">
+                <ul class="mt-6 grid max-w-lg gap-x-6 gap-y-3 text-cream sm:grid-cols-[auto_1fr] lg:grid-cols-1 xl:grid-cols-[auto_1fr]">
                     @foreach ([config('brand.trust.warranty_months') . ' maanden BOVAG-garantie', 'Nieuwe APK', 'Onderhoudsbeurt vooraf', 'Geen afleverkosten'] as $item)
                         <li class="flex gap-3"><x-icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-brass-400" /> {{ $item }}</li>
                     @endforeach
@@ -113,19 +113,19 @@
     {{-- ═══════════ ZOEKOPDRACHT + AANKOOP ═══════════ --}}
     <section class="grid gap-px border-y border-hairline bg-hairline md:grid-cols-2">
         @foreach ([
-            ['zoekopdracht', 'Wij zoeken je auto', 'Staat hij er niet tussen? Geef merk, uitvoering en budget door. We zoeken via ons netwerk en bellen je als we hem vinden.', 'Plaats een zoekopdracht', 'images/site/cayenne-interieur', '40% 50%'],
-            ['aankoop', 'Hulp bij een auto van een ander', 'Een auto gezien bij een andere aanbieder? Stuur de advertentie. We kijken met je mee voordat je tekent.', 'Vraag aankoopbegeleiding', 'images/site/vw-specialist', '60% 40%'],
+            ['zoekopdracht', 'Wij zoeken je auto', 'Staat hij er niet tussen? Geef merk, uitvoering en budget door. Wij zoeken via ons netwerk.', 'Plaats een zoekopdracht', 'images/site/cayenne-interieur', '40% 50%'],
+            ['aankoop', 'Hulp bij je aankoop', 'Een auto gezien bij een andere aanbieder? Stuur de advertentie. We kijken met je mee voordat je tekent.', 'Vraag aankoopbegeleiding', 'images/site/vw-specialist', '60% 40%'],
         ] as [$type, $title, $text, $cta, $photo, $position])
             <a id="{{ $type }}" href="{{ $form($type) }}" @click.prevent="$store.lead.start('{{ $type }}')" x-data
                class="group relative flex min-h-[26rem] scroll-mt-16 items-end overflow-hidden bg-ink focus-visible:ring-inset focus-visible:ring-offset-0 lg:min-h-[32rem]">
                 <x-photo :src="$photo" alt="" sizes="(min-width: 768px) 50vw, 67vw" :position="$position"
                          class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 ease-premium motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.02]" />
                 <span class="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/10" aria-hidden="true"></span>
-                <span class="relative block p-6 sm:p-10">
-                    <span role="heading" aria-level="2" class="block font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight text-white">{{ $title }}</span>
+                <div class="relative p-6 sm:p-10">
+                    <h2 class="h-section text-white">{{ $title }}</h2>
                     <span class="mt-3 block max-w-md leading-relaxed text-cream/85">{{ $text }}</span>
                     <span class="mt-5 inline-flex items-center gap-2 font-medium text-white underline decoration-brass-500 decoration-2 underline-offset-8">{{ $cta }} <x-icon name="arrow-right" class="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1" /></span>
-                </span>
+                </div>
             </a>
         @endforeach
     </section>

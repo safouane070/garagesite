@@ -49,7 +49,7 @@
         </div>
     </div>
 
-    <div class="container-x grid gap-8 py-8 lg:grid-cols-[260px_1fr] lg:gap-10">
+    <div class="container-x grid gap-8 pb-16 pt-8 lg:pb-24 lg:grid-cols-[260px_1fr] lg:gap-10">
         {{-- Sidebar (desktop) --}}
         <aside class="hidden lg:block">
             <div class="sticky top-[6rem]">
@@ -69,8 +69,8 @@
         {{-- Resultaten --}}
         <div>
             {{-- Actieve filter-chips + sorteren (desktop) --}}
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2" x-show="chips.length" x-cloak>
+            <div class="flex flex-wrap items-center justify-between gap-3 lg:mb-6">
+                <div class="flex flex-wrap items-center gap-2 max-lg:mb-6" x-show="chips.length" x-cloak>
                     <template x-for="chip in chips" :key="chip.k">
                         <button @click="removeChip(chip.k)" type="button"
                                 class="group inline-flex items-center gap-1.5 rounded-[3px] border border-hairline bg-graphite-700 px-2.5 py-1 text-xs text-cream/70 transition hover:border-brass-500/50 hover:text-cream">

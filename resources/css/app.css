@@ -33,6 +33,8 @@
         /* Eén bron voor het merkrood binnen CSS. Zelfde waarde als
            brass.500 (tailwind.config.js) en config('brand.accent') in PHP. */
         --brass: #d90429;
+        /* Donkere scrollbalk, kalender en keuzelijsten van de browser zelf (het kalendertje was zwart op zwart). */
+        color-scheme: dark;
     }
 
     html {
@@ -197,6 +199,16 @@
         @apply mx-auto w-full max-w-container px-5 sm:px-8;
     }
 
+    /* Kop van een paginasectie: overal dezelfde maat. Kleur volgt het vlak. */
+    .h-section {
+        @apply font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight [text-wrap:balance] sm:text-4xl;
+    }
+
+    /* Scheidingslijn boven een .container-x, even breed als de inhoud (border-t liep 32px door). */
+    .rule-t {
+        @apply relative before:absolute before:inset-x-5 before:top-0 before:h-px before:bg-hairline before:content-[''] sm:before:inset-x-8;
+    }
+
     /* Klein tussenkopje. Was een mono, uppercase "kicker"; dat las als designtemplate
        i.p.v. autobedrijf. Nu gewoon een rustig, vet label in de tekstletter. */
     .kicker {
@@ -222,10 +234,6 @@
     .btn-outline {
         @apply border border-hairline text-cream hover:border-brass-400/60 hover:text-brass-300 hover:bg-brass-500/[0.08];
     }
-    /* Op een licht vlak (.band-light). */
-    .btn-ink {
-        @apply border border-ink/25 text-ink hover:border-ink/60 hover:bg-ink/[0.04];
-    }
     .btn-ghost {
         @apply text-cream/80 hover:text-cream hover:bg-brass-500/[0.07];
     }
@@ -237,6 +245,7 @@
     /* Licht vlak tussen de donkere secties: geeft de subpagina's ritme. */
     .band-light {
         @apply bg-cream text-ink;
+        color-scheme: light;
     }
     .band-light :focus-visible {
         @apply ring-brass-500 ring-offset-cream;
@@ -257,6 +266,9 @@
             @apply -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8;
             scroll-padding-inline: 1.25rem;
             scrollbar-width: none;
+        }
+        @media (min-width: 640px) {
+            .car-rail { scroll-padding-inline: 2rem; }
         }
         .car-rail::-webkit-scrollbar { display: none; }
         .car-rail > * { @apply w-[74%] shrink-0 snap-start sm:w-[42%]; }

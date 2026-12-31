@@ -59,7 +59,7 @@ class StockCache
         $files = array_map(fn (string $class) => (new \ReflectionClass($class))->getFileName(), [
             Car::class, CarImage::class, CarStatus::class, CarController::class, HomeController::class,
         ]);
-        foreach (['cars.partials.cards', 'cars.partials.teaser-cards', 'components.car-card', 'components.status-badge', 'components.icon'] as $view) {
+        foreach (['cars.partials.cards', 'cars.partials.teaser-cards', 'cars.partials.brand-tiles', 'components.car-card', 'components.status-badge', 'components.icon'] as $view) {
             $files[] = view()->getFinder()->find($view);
         }
 

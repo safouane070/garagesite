@@ -65,12 +65,12 @@
                         @endforeach
                     </select>
                     <button type="submit" class="btn btn-primary col-span-2 sm:col-span-1">
-                        Toon <span class="tabular" x-text="n">{{ $stock }}</span> auto's <x-icon name="arrow-right" class="h-4 w-4" />
+                        <span>Toon <span class="tabular" x-text="n">{{ $stock }}</span> auto's</span> <x-icon name="arrow-right" class="h-4 w-4" />
                     </button>
                 </form>
 
                 <a href="tel:{{ config('brand.contact.phone_href') }}"
-                   class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-cream/80 transition-colors hover:text-brass-300">
+                   class="mt-1 inline-flex items-center gap-2 py-3 text-sm font-medium text-cream/80 transition-colors hover:text-brass-300">
                     <x-icon name="phone" class="h-4 w-4" /> Liever bellen? {{ config('brand.contact.phone') }}
                 </a>
             </div>
@@ -78,12 +78,14 @@
     </section>
 
     {{-- De echte Google-score; de beloftes (BOVAG, afleverkosten) staan al in de hero. --}}
-    <div class="container-x flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-hairline py-5 text-sm text-cream/70">
-        <a href="{{ config('brand.reviews.url') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 transition hover:text-cream">
+    <div class="border-b border-hairline">
+    <div class="container-x py-2 text-sm text-cream/70">
+        <a href="{{ config('brand.reviews.url') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 py-3 transition hover:text-cream">
             <x-icon name="star" class="h-4 w-4 text-brass-400" />
             <span class="font-semibold text-cream tabular">{{ str_replace('.', ',', (string) $rating) }}</span>
             · {{ $reviewCount }} Google-reviews
         </a>
+    </div>
     </div>
 
     {{-- ═══════════ AANRADERS ═══════════ --}}
@@ -91,15 +93,7 @@
         {{-- Wens van de eigenaar: aanraders en net binnen zijn twee aparte blokken van elk één rij.
              Telefoon en tablet: opzij swipen; desktop: vier naast elkaar. --}}
         <section class="container-x pb-6 pt-10 sm:pb-8 sm:pt-16 lg:pt-20">
-            <div class="flex flex-wrap items-end justify-between gap-4">
-                <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-cream sm:text-4xl">
-                    Onze aanraders
-                </h2>
-                <a href="{{ route('cars.index') }}" class="group inline-flex items-center gap-2 py-2 text-sm text-cream/70 transition hover:text-brass-300">
-                    Volledig aanbod
-                    <x-icon name="arrow-right" class="h-4 w-4 transition group-hover:translate-x-0.5" />
-                </a>
-            </div>
+            <h2 class="h-section text-cream">Onze aanraders</h2>
 
             <div class="car-rail car-rail-single mt-6 sm:mt-8">
                 {!! $featured !!}
@@ -111,9 +105,9 @@
          Zelfde opzet als de aanraders: één rij. --}}
     <section class="pb-10 pt-6 sm:pb-16 sm:pt-8">
         <div class="container-x flex items-end justify-between gap-4">
-            <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-cream sm:text-4xl">Net binnengereden</h2>
-            <a href="{{ route('cars.index') }}" class="group hidden items-center gap-2 text-sm text-cream/70 transition hover:text-brass-300 sm:inline-flex">
-                Bekijk alles <x-icon name="arrow-right" class="h-4 w-4 transition group-hover:translate-x-0.5" />
+            <h2 class="h-section text-cream">Net binnengereden</h2>
+            <a href="{{ route('cars.index') }}" class="group hidden items-center gap-2 text-sm text-cream/70 transition hover:text-brass-300 lg:inline-flex">
+                Bekijk alle {{ $stock }} auto's <x-icon name="arrow-right" class="h-4 w-4 transition group-hover:translate-x-0.5" />
             </a>
         </div>
 
@@ -121,7 +115,7 @@
             <div class="car-rail car-rail-single mt-6 sm:mt-8">
                 {!! $newest !!}
             </div>
-            <a href="{{ route('cars.index') }}" class="btn btn-outline mt-8 w-full sm:mx-auto sm:mt-12 sm:flex sm:w-fit">
+            <a href="{{ route('cars.index') }}" class="btn btn-outline mt-8 w-full sm:w-auto lg:hidden">
                 Bekijk alle {{ $stock }} auto's <x-icon name="arrow-right" class="h-4 w-4" />
             </a>
         </div>
@@ -129,12 +123,12 @@
 
 
     {{-- ═══════════ DIENSTEN · lijst, geen kaartjes ═══════════ --}}
-    <section class="container-x py-10 sm:py-16 lg:py-24">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-cream sm:text-4xl">
+    <section class="container-x pb-4 pt-10 sm:pb-6 sm:pt-16">
+        <div class="flex flex-wrap items-end justify-between gap-x-4">
+            <h2 class="h-section text-cream">
                 Kopen, verkopen of laten zoeken
             </h2>
-            <a href="{{ route('diensten') }}" class="group inline-flex items-center gap-2 text-sm text-cream/70 transition hover:text-brass-300">
+            <a href="{{ route('diensten') }}" class="group inline-flex items-center gap-2 py-3 text-sm text-cream/70 transition hover:text-brass-300">
                 Alle diensten <x-icon name="arrow-right" class="h-4 w-4 transition group-hover:translate-x-0.5" />
             </a>
         </div>
@@ -170,7 +164,7 @@
     <section class="border-y border-hairline bg-graphite-800">
         <div class="container-x grid items-center gap-6 py-10 sm:gap-8 sm:py-14 lg:grid-cols-12 lg:py-20">
             <div class="lg:col-span-8">
-                <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-cream sm:text-4xl">
+                <h2 class="h-section text-cream">
                     Iets specifieks zoeken?
                 </h2>
                 <p class="mt-4 max-w-lg leading-relaxed text-cream/70">

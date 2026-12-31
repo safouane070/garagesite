@@ -27,7 +27,7 @@
              x-data="leaseCalculator({ rate: {{ $lease['rate'] }}, closing: {{ $lease['closing'] }}, months: {{ $lease['months'] }}, prices: @js($prices) })">
         <div class="container-x grid gap-12 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
             <div class="lg:col-span-7">
-                <h2 class="font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight sm:text-4xl">Bereken je maandbedrag</h2>
+                <h2 class="h-section">Bereken je maandbedrag</h2>
 
                 <div class="mt-10 space-y-8">
                     <div>
@@ -84,7 +84,7 @@
     <section class="container-x py-16 lg:py-24">
         <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
             <div class="lg:col-span-4">
-                <h2 class="font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight text-white sm:text-4xl">Financial of operational?</h2>
+                <h2 class="h-section text-white">Financial of operational?</h2>
                 <p class="mt-4 leading-relaxed text-cream/75">Bij financial lease koop je de auto en betaal je in termijnen. Bij operational lease huur je hem. Wij bieden financial lease aan.</p>
             </div>
             <table class="w-full border-collapse text-left text-sm sm:text-base lg:col-span-8">
@@ -120,7 +120,7 @@
         <section id="lease-aanbod" class="border-t border-hairline">
             <div class="container-x scroll-mt-24 py-16 lg:py-24">
                 <div class="flex flex-wrap items-end justify-between gap-4">
-                    <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">Direct te leasen</h2>
+                    <h2 class="h-section text-white">Direct te leasen</h2>
                     <a href="{{ route('cars.index') }}" class="group inline-flex items-center gap-2 py-2 text-sm text-cream/70 transition-colors hover:text-brass-300">
                         Alle auto's met leaseprijs <x-icon name="arrow-right" class="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
                     </a>
@@ -134,7 +134,7 @@
     <section class="border-t border-hairline bg-graphite-800">
         <div class="container-x grid gap-10 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
             <div class="lg:col-span-4">
-                <h2 class="font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight text-white sm:text-4xl">Veelgestelde vragen</h2>
+                <h2 class="h-section text-white">Veelgestelde vragen</h2>
                 <p class="mt-4 leading-relaxed text-cream/75">Staat je vraag er niet bij? Bel ons, dan leggen we het uit.</p>
                 <x-open-status class="mt-5" />
                 <a href="tel:{{ config('brand.contact.phone_href') }}" class="btn btn-outline mt-5"><x-icon name="phone" class="h-4 w-4" /> {{ config('brand.contact.phone') }}</a>

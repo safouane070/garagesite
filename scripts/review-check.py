@@ -38,7 +38,7 @@ with sync_playwright() as p:
             page = ctx.new_page()
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.goto(BASE + '/volkswagen-specialist', wait_until='networkidle')
-            page.get_by_role('link', name='CUPRA Bekijken', exact=True).click()
+            page.get_by_role('link', name=re.compile(r'^Cupra \d+ auto')).click()
             page.wait_for_url(re.compile(r'/aanbod\?brand='))
             page.wait_for_load_state('networkidle')
             brand = page.locator('#lade-flt-brand' if width < 1024 else '#zijbalk-flt-brand')
@@ -107,7 +107,7 @@ with sync_playwright() as p:
             header = page.locator('header')
             record(label + ' header background', header.evaluate('e => getComputedStyle(e).backgroundColor'))
             if width < 640:
-                multiline = page.locator('[data-car] h3 + p').evaluate_all('''es => es.some(e =>
+                multiline = page.locator('[data-car] p.line-clamp-2').evaluate_all('''es => es.some(e =>
                     e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) + 1)''')
                 assert multiline, 'Lange uitvoeringen moeten op mobiel op twee regels kunnen staan.'
                 record(label + ' two-line mobile variants')

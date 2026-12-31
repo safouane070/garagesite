@@ -28,7 +28,7 @@
                     </span>
                     <span class="min-w-0">
                         <span class="block text-sm opacity-80">{{ $label }}</span>
-                        <span class="block font-display text-xl font-bold leading-tight lg:text-2xl">{{ $value }}</span>
+                        <span class="block font-display text-xl font-bold leading-tight xl:text-2xl">{{ $value }}</span>
                         <span class="mt-1 block text-sm opacity-80">{{ $sub }}</span>
                     </span>
                 </a>
@@ -42,12 +42,12 @@
             <x-photo src="images/site/rs3" alt="De garagedeur met het logo van Autobedrijf Rijswijk, met een Audi RS3 ervoor" sizes="(min-width: 1024px) 50vw, 67vw" position="50% 50%" class="h-full w-full object-cover" />
         </div>
         <div class="px-5 py-12 sm:px-8 lg:max-w-[40rem] lg:py-20 lg:pl-16">
-            <h2 class="font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight sm:text-4xl">Hier moet je zijn</h2>
+            <h2 class="h-section">Hier moet je zijn</h2>
             <p class="mt-4 leading-relaxed text-ink/75">{{ config('brand.opening_hours.note') }}</p>
 
             <dl class="mt-8 border-t border-ink/20">
                 @foreach (config('brand.opening_hours.days') as $d)
-                    @php $isToday = in_array($today, $d['weekdays'], true); @endphp
+                    @php $isToday = ! in_array(true, array_column($special, 'today'), true) && in_array($today, $d['weekdays'], true); @endphp
                     <div class="flex justify-between gap-6 border-b border-ink/20 py-3.5 {{ $isToday ? 'font-semibold' : 'text-ink/75' }}">
                         <dt>{{ $d['label'] }}@if ($isToday) <span class="ml-2 text-sm font-medium text-brass-600">vandaag</span>@endif</dt>
                         <dd class="whitespace-nowrap tabular">{{ $d['value'] }}</dd>
@@ -58,7 +58,7 @@
                 <h3 class="mt-7 font-semibold text-brass-600">Aangepaste openingstijden</h3>
                 <dl class="mt-2 space-y-1.5">
                     @foreach ($special as $d)
-                        <div class="flex justify-between gap-6"><dt>{{ $d['label'] }}</dt><dd class="tabular">{{ $d['value'] }}</dd></div>
+                        <div class="flex justify-between gap-6 {{ $d['today'] ? 'font-semibold' : '' }}"><dt>{{ $d['label'] }}@if ($d['today']) <span class="ml-2 text-sm font-medium text-brass-600">vandaag</span>@endif</dt><dd class="whitespace-nowrap tabular">{{ $d['value'] }}</dd></div>
                     @endforeach
                 </dl>
             @endif
@@ -85,15 +85,14 @@
                     </a>
                 @endforeach
             </div>
+
+            {{-- Kaart: pas na een klik (AVG) --}}
+            <x-consent-embed class="mt-8"
+                src="https://www.google.com/maps?q={{ urlencode(config('brand.maps.query')) }}&output=embed"
+                title="Route naar {{ config('app.name') }}" provider="Google Maps" height="320px"
+                button="Kaart laden" icon="map-pin" :fallback-url="$route" fallback-label="Route">
+                <p class="font-display text-lg font-semibold text-cream">{{ config('brand.contact.address') }}</p>
+            </x-consent-embed>
         </aside>
     </section>
-
-    {{-- Kaart: pas na een klik (AVG) --}}
-    <x-consent-embed class="!rounded-none !border-x-0 !border-b-0"
-        src="https://www.google.com/maps?q={{ urlencode(config('brand.maps.query')) }}&output=embed"
-        title="Route naar {{ config('app.name') }}" provider="Google Maps" height="440px"
-        button="Kaart laden" icon="map-pin" image="images/site/kantoor"
-        :fallback-url="$route" fallback-label="Route in Google Maps">
-        <p class="font-display text-xl font-semibold text-cream">{{ config('brand.contact.address') }}</p>
-    </x-consent-embed>
 </x-layouts.public>

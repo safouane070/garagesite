@@ -168,7 +168,7 @@
         {{ $slot }}
     </main>
 
-    <footer class="mt-20 border-t border-hairline" data-fab-avoid>
+    <footer class="border-t border-hairline" data-fab-avoid>
         {{-- Compact: geen badges in kaders en geen mono-labels; op een telefoon was dit bijna twee schermen. --}}
         <div class="container-x grid gap-10 py-14 md:grid-cols-12">
             <div class="md:col-span-4">
@@ -180,9 +180,9 @@
 
             <div class="md:col-span-3">
                 <p class="text-sm font-semibold text-cream">Navigatie</p>
-                <ul class="mt-2 grid grid-cols-2 gap-x-6 text-sm text-cream/70 md:mt-4 md:grid-cols-1 md:gap-y-3">
+                <ul class="mt-2 grid grid-cols-2 gap-x-6 text-sm text-cream/70 md:grid-cols-1">
                     @foreach (\Illuminate\Support\Arr::except($pages, 'home') as $route => $label)
-                        <li><a href="{{ route($route) }}" class="block py-2.5 transition hover:text-brass-300 md:py-0">{{ $label }}</a></li>
+                        <li><a href="{{ route($route) }}" class="block py-2.5 transition hover:text-brass-300 lg:py-1.5">{{ $label }}</a></li>
                     @endforeach
                 </ul>
             </div>
@@ -204,7 +204,13 @@
                     @foreach (config('brand.opening_hours.days') as $d)
                         <div class="flex justify-between gap-6">
                             <dt class="text-cream/60">{{ $d['label'] }}</dt>
-                            <dd class="text-cream/75 tabular">{{ $d['value'] }}</dd>
+                            <dd class="whitespace-nowrap text-cream/75 tabular">{{ $d['value'] }}</dd>
+                        </div>
+                    @endforeach
+                    @foreach (\App\Support\OpeningHours::upcoming() as $d)
+                        <div class="flex justify-between gap-6">
+                            <dt class="text-cream/60">{{ $d['label'] }}</dt>
+                            <dd class="whitespace-nowrap text-cream/75 tabular">{{ $d['value'] }}</dd>
                         </div>
                     @endforeach
                 </dl>

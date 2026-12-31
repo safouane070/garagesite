@@ -37,7 +37,7 @@ class OpeningHours
     /**
      * Afwijkende dagen in de komende twee weken, voor een melding naast de gewone tijden.
      *
-     * @return list<array{label: string, value: string}>
+     * @return list<array{label: string, value: string, today: bool}>
      */
     public static function upcoming(): array
     {
@@ -48,6 +48,7 @@ class OpeningHours
                 $out[] = [
                     'label' => ucfirst($day->locale('nl')->isoFormat('dddd D MMMM')),
                     'value' => $hours ? implode(' – ', $hours) : 'Gesloten',
+                    'today' => $day->isToday(),
                 ];
             }
         }

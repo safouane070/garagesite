@@ -53,9 +53,9 @@
     {{-- Kruimelpad --}}
     <div class="container-x pt-6">
         <nav class="flex items-center gap-2 text-sm text-cream/70" aria-label="Kruimelpad">
-            <a href="{{ route('home') }}" class="transition hover:text-brass-300">Home</a>
+            <a href="{{ route('home') }}" class="-my-3 py-3 transition hover:text-brass-300">Home</a>
             <x-icon name="chevron-right" class="h-3 w-3" />
-            <a href="{{ route('cars.index') }}" class="transition hover:text-brass-300">Aanbod</a>
+            <a href="{{ route('cars.index') }}" class="-my-3 py-3 transition hover:text-brass-300">Aanbod</a>
             {{-- De autonaam staat er direct onder als h1; op een telefoon liep dit over twee regels. --}}
             <x-icon name="chevron-right" class="h-3 w-3 max-sm:hidden" />
             <span class="text-cream/70 max-sm:hidden">{{ $car->title() }}</span>
@@ -67,7 +67,8 @@
         {{-- min-w-0: anders rekt de fotostrook (tientallen miniaturen) de gridkolom op mobiel op. --}}
         <div class="min-w-0 lg:col-span-7"
              x-data="gallery({ images: @js($images->map->url()->values()), srcsets: @js($images->map->srcset()->values()) })">
-            <div class="relative aspect-[16/10] overflow-hidden rounded-[4px] border border-hairline bg-graphite-800 focus:outline-none focus-visible:ring-2"
+            {{-- 4:3 zoals de foto's zelf: 16:10 sneed het logo op de deur doormidden. --}}
+            <div class="relative aspect-[4/3] overflow-hidden rounded-[4px] border border-hairline bg-graphite-800 focus:outline-none focus-visible:ring-2"
                  tabindex="0" role="group" aria-roledescription="carrousel" aria-label="Fotogalerij (pijltjestoetsen of vegen)"
                  @keydown.arrow-left.prevent="prev()" @keydown.arrow-right.prevent="next()"
                  @touchstart.passive="touchStart($event)" @touchend.passive="touchEnd($event)">
@@ -86,12 +87,12 @@
 
                     {{-- Schermvullend bekijken (ook met toetsenbord) --}}
                     <button type="button" x-ref="openFull" @click="open()" aria-label="Vergroot foto's"
-                            class="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-[3px] bg-scrim/70 px-3 py-2 text-xs font-medium text-onscrim backdrop-blur-md transition hover:bg-scrim/90 active:scale-[0.97]">
+                            class="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-[3px] bg-scrim/70 px-3 py-3 text-xs font-medium text-onscrim backdrop-blur-md transition hover:bg-scrim/90 active:scale-[0.97]">
                         <x-icon name="maximize" class="h-4 w-4" /> Vergroot
                     </button>
 
-                    {{-- Teller --}}
-                    <div class="absolute right-4 top-4 rounded-[3px] bg-scrim/70 px-2.5 py-1 text-xs text-onscrim/80 tabular backdrop-blur-md">
+                    {{-- Teller: linksonder, rechtsboven staan op elke foto de BOVAG- en RDW-borden. --}}
+                    <div class="absolute bottom-4 left-4 rounded-[3px] bg-scrim/70 px-2.5 py-1 text-xs text-onscrim/80 tabular backdrop-blur-md">
                         <span x-text="i + 1">1</span> / <span x-text="images.length">{{ $images->count() }}</span>
                     </div>
 
@@ -232,7 +233,7 @@
                          knop meteen het onderwerp en zet de cursor in het naamveld. --}}
                     <div id="snelacties" class="mt-7 grid grid-cols-2 gap-3" x-data>
                         <a href="#contact" class="btn btn-primary col-span-2 py-3.5 text-base"
-                           @click="$store.lead.type = 'proefrit'; $nextTick(() => document.getElementById('lead-name')?.focus({ preventScroll: true }))">
+                           @click.prevent="$store.lead.start('proefrit')">
                             Proefrit aanvragen
                         </a>
                         <a href="tel:{{ config('brand.contact.phone_href') }}" class="btn btn-outline">
@@ -256,13 +257,13 @@
          Eén linkerrand, één raster. Beschrijving op leesbreedte; daaronder alle specgroepen
          (Algemeen voorop) in kolommen die de browser zelf in hoogte verdeelt: geen gaten
          naast een korte groep, en geen tweede raster dat net niet uitlijnt. --}}
-    <div class="container-x border-t border-hairline py-14">
+    <div class="container-x rule-t py-14">
         <h2 class="font-display text-2xl font-bold text-cream">Over deze {{ $car->brand }}</h2>
         {{-- whitespace-pre-line: alinea's die de beheerder intypt blijven alinea's. --}}
         <p class="mt-4 max-w-3xl whitespace-pre-line leading-relaxed text-cream/70">{{ \App\Support\CarDescription::display($car) }}</p>
 
         <h2 class="mt-14 font-display text-2xl font-bold text-cream">Specificaties</h2>
-        <div class="-mb-10 mt-6 gap-x-12 sm:columns-2 lg:columns-3">{{-- -mb-10: de marge van de laatste groep --}}
+        <div class="mt-6 gap-x-12 max-sm:-mb-10 sm:columns-2 lg:columns-3">{{-- -mb-10: de marge van de laatste groep; in kolommen telt die niet mee --}}
             @foreach ($specSections as $title => $rows)
                 <section aria-labelledby="specs-{{ Str::slug($title) }}" class="mb-10 break-inside-avoid">
                     <h3 id="specs-{{ Str::slug($title) }}" class="text-sm font-semibold text-cream">{{ $title }}</h3>
@@ -280,7 +281,7 @@
     </div>
 
     {{-- ═══ Uitrusting + aflevering ═══ --}}
-    <div class="container-x border-t border-hairline py-14">
+    <div class="container-x rule-t py-14">
         <div class="grid gap-12 lg:grid-cols-12">
             @php
                 ['highlights' => $highlights, 'groups' => $groups, 'count' => $optionCount] = $car->equipment();
@@ -308,7 +309,7 @@
                     @endif
 
                     <div id="alle-opties" @if ($long) x-show="all" x-cloak x-transition.opacity.duration.150ms @endif
-                         class="-mb-8 mt-8 gap-x-10 sm:columns-2">{{-- -mb-8: marge van de laatste groep --}}
+                         class="mt-8 gap-x-10 max-sm:-mb-8 sm:columns-2">{{-- -mb-8: zie hierboven --}}
                         @foreach ($groups as $group => $items)
                             <section aria-labelledby="opties-{{ Str::slug($group) }}" class="mb-8 break-inside-avoid">
                                 <h3 id="opties-{{ Str::slug($group) }}" class="flex items-baseline gap-2 text-sm font-semibold text-white">
@@ -347,24 +348,22 @@
     </div>
 
     {{-- ═══ Interesseformulier ═══ --}}
-    <div class="container-x border-t border-hairline py-14">
-        <div class="mx-auto max-w-2xl">
-            <x-lead-form :car="$car" type="bezichtiging"
+    <div class="container-x rule-t py-14">
+        <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <x-lead-form class="lg:col-span-7" :car="$car" type="bezichtiging"
                 title="Interesse in deze {{ $car->brand }}?"
                 intro="Plan een bezichtiging of stel je vraag. We reageren meestal binnen één werkdag." />
+            <x-direct-contact class="lg:col-span-5" :message="$whatsappText" />
         </div>
     </div>
 
     {{-- ═══ Vergelijkbaar ═══ --}}
     @if ($related->isNotEmpty())
-        <section class="container-x border-t border-hairline py-14">
-            <h2 class="font-display text-2xl font-bold tracking-tight text-cream sm:text-3xl">Misschien ook interessant</h2>
-            {{-- Telefoon: compacte rijen onder elkaar (zie car-card), zoals op de homepage. --}}
-            <div class="mt-6 grid gap-y-5 sm:mt-8 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3">
+        <section class="container-x rule-t py-14">
+            <h2 class="font-display text-2xl font-bold text-cream">Misschien ook interessant</h2>
+            <div class="car-rail mt-6 lg:grid-cols-3">
                 @foreach ($related as $item)
-                    <div>
-                        <x-car-card :car="$item" />
-                    </div>
+                    <x-car-card :car="$item" rail />
                 @endforeach
             </div>
         </section>
@@ -399,7 +398,7 @@
                 </a>
                 <x-whatsapp-button :text="$whatsappText" class="!h-11 !w-11 shrink-0 !rounded-[3px] border border-hairline" />
                 <a href="#contact" class="btn btn-primary h-11 shrink-0"
-                   @click="$store.lead.type = 'proefrit'; $nextTick(() => document.getElementById('lead-name')?.focus({ preventScroll: true }))">
+                   @click.prevent="$store.lead.start('proefrit')">
                     Proefrit
                 </a>
             </div>

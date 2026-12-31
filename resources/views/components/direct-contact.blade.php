@@ -1,14 +1,14 @@
-@props(['title' => 'Liever meteen iemand spreken?'])
+@props(['message' => null]) {{-- message: vast ingevuld WhatsApp-bericht, bv. over deze auto --}}
 
 {{-- Naast een formulier: de snelle weg (bellen, appen) met de actuele openingsstatus. --}}
 <aside {{ $attributes }}>
     <div class="lg:sticky lg:top-28">
-        <h2 class="font-display text-2xl font-bold text-cream">{{ $title }}</h2>
+        <h2 class="font-display text-2xl font-bold text-cream">Liever meteen iemand spreken?</h2>
         <x-open-status class="mt-3" />
         <div class="mt-6 divide-y divide-hairline border-y border-hairline">
             @foreach ([
                 ['phone', 'Bellen', config('brand.contact.phone'), 'tel:' . config('brand.contact.phone_href')],
-                ['whatsapp', 'WhatsApp', 'Stuur een bericht', 'https://wa.me/' . config('brand.contact.whatsapp')],
+                ['whatsapp', 'WhatsApp', 'Stuur een bericht', 'https://wa.me/' . config('brand.contact.whatsapp') . ($message ? '?text=' . rawurlencode($message) : '')],
                 ['mail', 'Mailen', config('brand.contact.email'), 'mailto:' . config('brand.contact.email')],
             ] as [$icon, $label, $value, $url])
                 <a href="{{ $url }}" @if ($icon === 'whatsapp') target="_blank" rel="noopener" @endif

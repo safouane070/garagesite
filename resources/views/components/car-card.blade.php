@@ -61,14 +61,19 @@
 
     <div @class(['min-w-0 sm:mt-3', 'mt-3' => $rail])>
         {{-- Merk/model + uitvoering --}}
-        <h3 class="break-words font-display text-[1.05rem] font-semibold leading-tight text-cream sm:truncate">
-            {{ $car->brand }} {{ $car->model }}
-        </h3>
+        <div class="flex items-start justify-between gap-2">
+            <h3 class="min-w-0 break-words font-display text-[1.05rem] font-semibold leading-tight text-cream sm:truncate">
+                {{ $car->brand }} {{ $car->model }}
+            </h3>
+            @if ($car->isVatDeductible())
+                <span class="shrink-0 rounded-[3px] border border-hairline px-1.5 text-xs font-medium leading-5 text-cream/80">BTW</span>
+            @endif
+        </div>
         <p class="mt-0.5 line-clamp-2 break-words text-sm leading-snug text-cream/70 sm:block sm:truncate">{{ $car->cleanVariant() ?: $car->body_type }}</p>
 
-        {{-- Kernspecs waarop gekozen wordt. Telefoon: twee korte regels (smalle kolom), daarna één regel. --}}
-        <p class="mt-1.5 text-sm text-cream/80 tabular sm:mt-2 sm:truncate">
-            <span class="block truncate sm:inline">{{ $car->year }} · {{ number_format($car->mileage, 0, ',', '.') }} km</span><span class="block truncate sm:inline"><span class="hidden sm:inline"> · </span>{{ $car->transmission }} · {{ $car->fuel_type }}</span>
+        {{-- Kernspecs waarop gekozen wordt. Twee korte regels: op één regel viel de brandstof vaak weg. --}}
+        <p class="mt-1.5 text-sm text-cream/80 tabular sm:mt-2">
+            <span class="block">{{ $car->year }} · {{ number_format($car->mileage, 0, ',', '.') }} km</span><span class="block">{{ $car->transmission }} · {{ $car->fuel_type }}</span>
         </p>
 
         {{-- Prijs + indicatief maandbedrag (zoals elke dealer in de regio het toont) --}}
@@ -77,9 +82,6 @@
             @if (! $isSold && ($monthly = $car->monthlyFrom()))
                 {{-- "Lease": financial lease is zakelijk; "of € x p/m" las als consumentenkrediet. --}}
                 <span class="text-sm text-cream/60 tabular">Lease v.a. € {{ number_format($monthly, 0, ',', '.') }} p/m</span>
-            @endif
-            @if ($car->isVatDeductible())
-                <span class="rounded-[3px] border border-hairline px-1.5 py-0.5 text-xs font-medium uppercase tracking-wide text-cream/80">BTW</span>
             @endif
         </div>
     </div>

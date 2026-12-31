@@ -11,7 +11,7 @@
     <section class="band-light">
         <div class="container-x py-16 lg:py-28">
             <p class="max-w-5xl font-display text-3xl font-bold leading-[1.15] tracking-tight [text-wrap:balance] sm:text-4xl lg:text-[3.4rem] lg:leading-[1.08]">
-                Ruim <span class="text-brass-500">{{ number_format($about['cars_sold'], 0, ',', '.') }} auto's</span> verkocht in meer dan {{ $about['years'] === 8 ? 'acht' : $about['years'] }} jaar. Van een Polo voor het eerste rijbewijs tot een RS Q8.
+                Ruim <span class="text-brass-500">{{ number_format($about['cars_sold'], 0, ',', '.') }} auto's</span> verkocht in meer dan {{ $about['years'] }} jaar. Van een Polo voor het eerste rijbewijs tot een RS Q8.
             </p>
             <div class="mt-10 grid gap-x-16 gap-y-6 text-lg leading-relaxed text-ink/75 lg:mt-14 lg:grid-cols-2">
                 <p>Bij ons hoor je het hele verhaal van een auto: waar hij vandaan komt, wat eraan gedaan is en hoe we op de prijs komen. Je maakt een proefrit en we lopen samen de punten na die ertoe doen.</p>
@@ -35,7 +35,7 @@
     </section>
 
     <section class="container-x grid gap-10 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
-        <h2 class="font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight text-white sm:text-4xl lg:col-span-4">Waar je op kunt rekenen</h2>
+        <h2 class="h-section text-white lg:col-span-4">Waar je op kunt rekenen</h2>
         <dl class="border-t border-hairline lg:col-span-8">
             @foreach ([
                 ['BOVAG', config('brand.trust.warranty_months') . ' maanden garantie op je auto, volgens de voorwaarden van BOVAG.'],
@@ -57,7 +57,7 @@
     <section class="border-t border-hairline bg-graphite-800">
         <div class="container-x flex flex-col gap-8 py-14 lg:flex-row lg:items-center lg:justify-between lg:py-20">
             <div>
-                <h2 class="font-display text-3xl font-bold uppercase tracking-tight text-white sm:text-4xl">Kom een keer kijken</h2>
+                <h2 class="h-section text-white">Kom een keer kijken</h2>
                 <p class="mt-3 text-cream/75">{{ config('brand.contact.address') }}. Bel even vooraf, dan houden we tijd voor je vrij.</p>
                 <x-open-status class="mt-4" />
             </div>

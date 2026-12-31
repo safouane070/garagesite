@@ -22,9 +22,7 @@ Alpine.store('lead', {
         this.type = type;
         const field = document.getElementById('lead-message');
         if (message && field) field.value = message;
-        document.getElementById('contact').scrollIntoView({
-            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        });
+        document.getElementById('contact').scrollIntoView(); // meteen: meters pagina voorbij zien glijden voelt traag
         document.getElementById('lead-name')?.focus({ preventScroll: true });
     },
 });
