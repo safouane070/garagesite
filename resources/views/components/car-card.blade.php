@@ -33,9 +33,8 @@
        $rail ? 'block' : 'grid grid-cols-[minmax(0,42%)_minmax(0,1fr)] items-center gap-x-3.5',
    ])>
 
-    {{-- Foto. 5:3: zo breed zijn de dealerfoto's zonder hun balk (DealerSite::cropBanner); hele foto's leveren
-         boven wat garagedeur in, niet de wielen. --}}
-    <div class="relative aspect-[5/3] overflow-hidden rounded-[4px] bg-graphite-800">
+    {{-- Foto --}}
+    <div class="relative aspect-[4/3] overflow-hidden rounded-[4px] bg-graphite-800">
         @if ($cover)
             {{-- Miniatuur; de browser pakt zelf de grote foto op een scherp scherm. 30vw (echt: ±38vw):
                  dan neemt een 3x-telefoon de 400 px-foto (ruim 2x scherpte) en niet de 640 px. --}}
@@ -45,7 +44,7 @@
                  alt="{{ $car->title() }} · {{ $car->year }}, {{ $car->color }}"
                  onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
                  @if ($priority) fetchpriority="high" @elseif (! $eager) loading="lazy" @endif decoding="async"
-                 class="photo-fx h-full w-full object-cover object-[50%_80%] group-hover:scale-[1.02] {{ $isSold ? 'opacity-60 saturate-[0.4]' : '' }}">
+                 class="photo-fx h-full w-full object-cover group-hover:scale-[1.02] {{ $isSold ? 'opacity-60 saturate-[0.4]' : '' }}">
         @else
             <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-cream/60">
                 <x-icon name="car" class="h-8 w-8" />

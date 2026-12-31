@@ -73,9 +73,8 @@
         {{-- min-w-0: anders rekt de fotostrook (tientallen miniaturen) de gridkolom op mobiel op. --}}
         <div class="min-w-0 lg:col-span-7"
              x-data="gallery({ photos: @js($photos) })">
-            {{-- Kader zo breed als de hoofdfoto: 4:3, of 5:3 zonder de balk van de dealer (DealerSite::cropBanner).
-                 In 5:3 missen de andere foto's alleen de bovenrand; vergroot zie je ze heel. --}}
-            <div class="relative {{ ($photos[0]['ratio'] ?? 0) > 1.5 ? 'aspect-[5/3]' : 'aspect-[4/3]' }} overflow-hidden rounded-[4px] border border-hairline bg-graphite-800 focus:outline-none focus-visible:ring-2"
+            {{-- 4:3 zoals de foto's zelf: 16:10 sneed het logo op de deur doormidden. --}}
+            <div class="relative aspect-[4/3] overflow-hidden rounded-[4px] border border-hairline bg-graphite-800 focus:outline-none focus-visible:ring-2"
                  tabindex="0" role="group" aria-roledescription="carrousel" aria-label="Fotogalerij (pijltjestoetsen of vegen)"
                  @keydown.arrow-left.prevent="prev()" @keydown.arrow-right.prevent="next()">
                 @if ($images->isNotEmpty())
@@ -89,16 +88,16 @@
                                  sizes="{{ $photoSizes }}"
                                  onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
                                  fetchpriority="high" decoding="async" @click="open()"
-                                 class="photo-fx h-full w-full cursor-zoom-in object-cover object-bottom">
+                                 class="photo-fx h-full w-full cursor-zoom-in object-cover">
                         </div>
                         {{-- De rest laadt pas als hij bijna aan de beurt is (gallery.js: ready). --}}
                         <template x-for="n in photos.length - 1" :key="n">
-                            <div class="photo-fx relative bg-cover bg-bottom" :style="placeholder(n)" :aria-hidden="i !== n">
+                            <div class="photo-fx relative bg-cover bg-center" :style="placeholder(n)" :aria-hidden="i !== n">
                                 <img x-show="ready[n]" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (n + 1)"
                                      sizes="{{ $photoSizes }}" :srcset="ready[n] && photos[n].srcset" :src="ready[n] && photos[n].src"
                                      onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
                                      @load="finished(n)" x-on:error="finished(n)"{{-- @error is van Blade --}}
-                                     decoding="async" @click="open()" class="h-full w-full cursor-zoom-in object-cover object-bottom">
+                                     decoding="async" @click="open()" class="h-full w-full cursor-zoom-in object-cover">
                             </div>
                         </template>
                     </div>

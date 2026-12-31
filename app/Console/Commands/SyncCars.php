@@ -385,7 +385,7 @@ class SyncCars extends Command implements Isolatable
             $tmp = tempnam(sys_get_temp_dir(), 'dealer');
             file_put_contents($tmp, $binary);
             try {
-                $paths[] = ImageOptimizer::store(new UploadedFile($tmp, basename(parse_url($url, PHP_URL_PATH)), null, null, true), $dir, DealerSite::cropBanner(...));
+                $paths[] = ImageOptimizer::store(new UploadedFile($tmp, basename(parse_url($url, PHP_URL_PATH)), null, null, true), $dir);
             } finally {
                 @unlink($tmp);
                 // De HTTP-client houdt elk antwoord (±1 MB foto) vast in kringverwijzingen;
@@ -407,6 +407,9 @@ class SyncCars extends Command implements Isolatable
             }
 
             $data = DealerSite::parse($html, $v['title'], $v['cover'] ?? DealerSite::mediaUrl($v['media']), $knownModels);
+            if (is_array($data)) {
+                $data['photos'] = DealerSite::replaceBannerCover($data['photos']);
+            }
             // Gelijk verdeeld over de galerij: de buitenkant staat voorop, het interieur achteraan.
             if (is_array($data) && ($max = (int) $this->option('max-photos')) > 0 && count($data['photos']) > $max) {
                 $last = count($data['photos']) - 1;

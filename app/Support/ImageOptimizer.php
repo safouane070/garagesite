@@ -28,10 +28,9 @@ class ImageOptimizer
     private const MAX_PIXELS = 40_000_000;
 
     /**
-     * @param  null|\Closure(\GdImage): \GdImage  $edit  bewerking vóór het opslaan (bv. bijsnijden)
      * @return array{path:string,xs_path?:?string,thumb_path:?string,md_path?:?string,width:?int,height:?int}
      */
-    public static function store(UploadedFile $file, string $dir, ?\Closure $edit = null): array
+    public static function store(UploadedFile $file, string $dir): array
     {
         $source = $file->getRealPath();
         $image = self::load($source);
@@ -43,7 +42,6 @@ class ImageOptimizer
         }
 
         $image = self::downscale(self::orient($image, $source), self::MAX_EDGE);
-        $image = $edit ? $edit($image) : $image;
         $name = Str::random(40);
 
         $path = "{$dir}/{$name}.webp";

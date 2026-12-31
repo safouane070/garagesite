@@ -55,7 +55,7 @@ class SyncCarsTest extends TestCase
                 return Http::response($this->page($this->dealer[$m[1]]));
             }
             if (str_contains($url, '/wp-content/uploads/')) {
-                return $this->photosFail ? Http::response('', 503) : Http::response($this->jpeg());
+                return $this->photosFail ? Http::response('', 503) : Http::response($this->jpeg((int) preg_replace('#.*-(\d+)(-\d+x\d+)?\.jpg$#', '$1', $url)));
             }
 
             return Http::response('', 404);
@@ -87,10 +87,12 @@ class SyncCarsTest extends TestCase
             .'</body></html>';
     }
 
-    private function jpeg(): string
+    /** Foto $n: herkenbaar aan zijn blauwtint. Alleen foto 1 kan de balk van de dealer hebben. */
+    private function jpeg(int $n): string
     {
         $img = imagecreatetruecolor(400, 300);
-        if ($this->photosHaveBanner) { // de strook en het groene ballonnetje met witte driehoek, zoals de dealer ze plakt
+        imagefill($img, 0, 0, imagecolorallocate($img, 0, 0, $n * 8));
+        if ($this->photosHaveBanner && $n === 1) { // de strook en het groene ballonnetje met witte driehoek, zoals de dealer ze plakt
             imagefilledrectangle($img, 0, 264, 400, 300, imagecolorallocate($img, 225, 225, 225));
             imagefilledellipse($img, 296, 264, 34, 46, imagecolorallocate($img, 18, 165, 157));
             imagefilledpolygon($img, [296, 253, 286, 273, 306, 273], imagecolorallocate($img, 255, 255, 255));
@@ -241,7 +243,8 @@ class SyncCarsTest extends TestCase
 
         $got = collect(Http::recorded())->map(fn ($r) => $r[0]->url())
             ->filter(fn ($u) => preg_match('#/555-\d+-#', $u))
-            ->map(fn ($u) => (int) preg_replace('#.*/555-(\d+)-.*#', '$1', $u))->values()->all();
+            ->map(fn ($u) => (int) preg_replace('#.*/555-(\d+)-.*#', '$1', $u))
+            ->unique()->values()->all(); // de hoofdfoto wordt eerst bekeken op de balk van de dealer
         $this->assertCount(12, $got);
         $this->assertSame(1, $got[0]); // omslag voorop
         $this->assertContains(30, $got); // laatste foto = interieur
@@ -383,22 +386,48 @@ class SyncCarsTest extends TestCase
         $this->assertSame($after->pluck('path')->all(), $car->fresh()->images->pluck('path')->all());
     }
 
-    /** De balk "Wij zijn geopend" (onderste 20%) hoort niet op onze kaarten; foto's zonder balk blijven heel. */
-    public function test_dealer_banner_is_cut_off_and_clean_photos_stay_whole(): void
+    /**
+     * De hoofdfoto met de balk "Wij zijn geopend" gebruiken we niet: snijden kost de wielen. Foto 6 is bij
+     * de dealer een hele auto zonder balk en wordt dan de hoofdfoto. Zonder balk blijft alles zoals het was.
+     */
+    public function test_cover_with_dealer_banner_is_replaced_by_a_whole_photo(): void
     {
+        $shown = fn (Car $car) => $car->fresh()->images->map(fn ($image) => (int) round((imagecolorat(
+            imagecreatefromstring(Storage::disk('public')->get($image->path)), 20, 20) & 255) / 8))->all();
+
         $this->photosHaveBanner = true;
-        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI']);
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'photos' => 8]);
         $this->artisan('cars:sync')->assertSuccessful();
         $car = Car::firstWhere('dealer_slug', 'volkswagen-polo');
-        $this->assertSame([400, 240], [$car->images[0]->width, $car->images[0]->height]);
-        [$width, $height] = getimagesizefromstring(Storage::disk('public')->get($car->images[0]->path));
-        $this->assertSame([400, 240], [$width, $height]);
+        $this->assertSame([6, 2, 3, 4, 5, 7, 8], $shown($car));
+        $this->assertTrue($car->images[0]->is_primary);
+        $this->assertSame([400, 300], [$car->images[0]->width, $car->images[0]->height]); // niets afgesneden
 
-        // De dealer haalt de balk weer weg: de hele foto komt terug.
+        // De dealer haalt de balk weg: zijn eigen hoofdfoto komt terug.
         $this->photosHaveBanner = false;
-        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'media' => 8, 'modified' => '2026-09-23T09:00:00']);
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'photos' => 8, 'media' => 8, 'modified' => '2026-09-23T09:00:00']);
         $this->artisan('cars:sync')->assertSuccessful();
-        $this->assertSame([400, 300], [$car->fresh()->images[0]->width, $car->fresh()->images[0]->height]);
+        $this->assertSame([1, 2, 3, 4, 5, 6, 7, 8], $shown($car));
+
+        // Weinig foto's: de tweede; en met één foto is die met balk beter dan geen.
+        $this->photosHaveBanner = true;
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'photos' => 3, 'media' => 9, 'modified' => '2026-09-24T09:00:00']);
+        $this->artisan('cars:sync')->assertSuccessful();
+        $this->assertSame([2, 3], $shown($car));
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'photos' => 1, 'media' => 10, 'modified' => '2026-09-25T09:00:00']);
+        $this->artisan('cars:sync')->assertSuccessful();
+        $this->assertSame([1], $shown($car));
+    }
+
+    /** Ook met een maximum aantal foto's (de demo) staat de vervangende hoofdfoto voorop. */
+    public function test_banner_replacement_survives_the_photo_limit(): void
+    {
+        $this->photosHaveBanner = true;
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'photos' => 12]);
+        $this->artisan('cars:sync', ['--max-photos' => 3])->assertSuccessful();
+        $images = Car::firstWhere('dealer_slug', 'volkswagen-polo')->images;
+        $this->assertCount(3, $images);
+        $this->assertSame(6, (int) round((imagecolorat(imagecreatefromstring(Storage::disk('public')->get($images[0]->path)), 20, 20) & 255) / 8));
     }
 
     /** Auto's van vóór deze controle: bij de eerstvolgende wijziging op de dealersite foto's vernieuwen. */

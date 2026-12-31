@@ -293,27 +293,43 @@ class DealerSite
     }
 
     /**
-     * Sinds dec 2026 plakt de dealer onder elke hoofdfoto een balk "Wij zijn geopend" met een groen
-     * ballonnetje. Alleen als die er echt op staat gaat de onderste 20% eraf (daar begint het ballonnetje).
-     * Herkend aan zes vaste punten: vier groene in het ballonnetje en twee in de witte driehoek erin.
+     * Sinds dec 2026 plakt de dealer op elke hoofdfoto een balk "Wij zijn geopend". Wegsnijden kost de
+     * wielen; daarom vervalt die foto en komt foto 6 voorop: in zijn vaste volgorde een hele auto, meestal
+     * schuin van voren (bekeken bij 65 auto's, dec 2026). Bij minder foto's de tweede.
+     *
+     * @param  list<string>  $photos
+     * @return list<string>
      */
-    public static function cropBanner(\GdImage $image): \GdImage
+    public static function replaceBannerCover(array $photos): array
     {
-        $w = imagesx($image);
-        $h = imagesy($image);
-        $points = [[0.7406, 0.825, 'green'], [0.7125, 0.8625, 'green'], [0.769, 0.8625, 'green'], [0.7375, 0.925, 'green'],
-            [0.73, 0.9, 'white'], [0.75, 0.9, 'white']];
+        if (count($photos) < 2 || ! self::hasBanner((string) self::download($photos[0]))) {
+            return $photos;
+        }
+        $cover = $photos[5] ?? $photos[1];
 
-        foreach ($points as [$x, $y, $colour]) {
-            $rgb = imagecolorat($image, (int) ($x * $w), (int) ($y * $h));
-            [$r, $g, $b] = [$rgb >> 16 & 255, $rgb >> 8 & 255, $rgb & 255];
+        return [$cover, ...array_values(array_diff(array_slice($photos, 1), [$cover]))];
+    }
+
+    /** Herkend aan zes vaste punten: vier in het groene ballonnetje en twee in de witte driehoek erin. */
+    private static function hasBanner(string $binary): bool
+    {
+        [$w, $h] = @getimagesizefromstring($binary) ?: [0, 0];
+        // Boven 10 megapixel is het een camera-origineel: niet uitpakken (geheugen), en de dealer plakt daar niets op.
+        $image = $w > 0 && $w * $h < 10_000_000 ? @imagecreatefromstring($binary) : false;
+        if (! $image) {
+            return false;
+        }
+
+        foreach ([[0.7406, 0.825, 'green'], [0.7125, 0.8625, 'green'], [0.769, 0.8625, 'green'], [0.7375, 0.925, 'green'],
+            [0.73, 0.9, 'white'], [0.75, 0.9, 'white']] as [$x, $y, $colour]) {
+            ['red' => $r, 'green' => $g, 'blue' => $b] = imagecolorsforindex($image, imagecolorat($image, (int) ($x * $w), (int) ($y * $h)));
             $match = $colour === 'white' ? min($r, $g, $b) > 200 : $r < 80 && $g > 120 && $b > 110 && $g < 210 && abs($g - $b) < 40;
             if (! $match) {
-                return $image;
+                return false;
             }
         }
 
-        return imagecrop($image, ['x' => 0, 'y' => 0, 'width' => $w, 'height' => (int) ($h * 0.8)]) ?: $image;
+        return true;
     }
 
     /** @return array{0:string,1:string,2:?string} [merk, model, uitvoering] */

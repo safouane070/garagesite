@@ -3,7 +3,7 @@
     @php $cover = $cars->first()->primaryImage; @endphp
     <a href="{{ route('cars.index', ['brand' => $brand]) }}"
        @class([
-           'group relative flex aspect-[5/3] items-end overflow-hidden rounded-[4px] bg-graphite-800 transition-transform duration-200 ease-premium active:scale-[0.98]',
+           'group relative flex aspect-[4/3] items-end overflow-hidden rounded-[4px] bg-graphite-800 transition-transform duration-200 ease-premium active:scale-[0.98]',
            'col-span-2' => $loop->first,
            'lg:row-span-2 lg:aspect-auto' => $loop->first && $loop->count > 2, // hoogte komt van de tegels ernaast
            'lg:col-span-2' => $loop->count === 2 || ($loop->count === 3 && ! $loop->first) || ($loop->count === 4 && $loop->index === 1),
