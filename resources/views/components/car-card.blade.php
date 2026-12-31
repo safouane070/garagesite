@@ -42,10 +42,11 @@
                  @if ($srcset = $cover->srcset(1024)) srcset="{{ $srcset }}" sizes="(min-width: 1280px) 400px, (min-width: 640px) 50vw, {{ $rail ? '50vw' : '30vw' }}" @endif
                  @if ($cover->width) width="{{ $cover->width }}" height="{{ $cover->height }}" @endif
                  alt="{{ $car->title() }} · {{ $car->year }}, {{ $car->color }}"
+                 onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
                  @if ($priority) fetchpriority="high" @elseif (! $eager) loading="lazy" @endif decoding="async"
                  class="photo-fx h-full w-full object-cover group-hover:scale-[1.02] {{ $isSold ? 'opacity-60 saturate-[0.4]' : '' }}">
         @else
-            <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-cream/25">
+            <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-cream/60">
                 <x-icon name="car" class="h-8 w-8" />
                 <span class="text-xs">Geen foto</span>
             </div>

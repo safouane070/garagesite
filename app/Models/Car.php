@@ -295,9 +295,13 @@ class Car extends Model
 
     // ----- Presentatie-helpers -------------------------------------------
 
-    /** Prijs als "€ 24.950". */
+    /** Prijs als "€ 24.950"; zonder prijs geen "€ 0". */
     public function formattedPrice(): string
     {
+        if ((float) $this->price <= 0) {
+            return 'Prijs op aanvraag';
+        }
+
         return '€ '.number_format((float) $this->price, 0, ',', '.');
     }
 

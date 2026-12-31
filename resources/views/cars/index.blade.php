@@ -107,11 +107,12 @@
                     <x-icon name="search" class="h-6 w-6" />
                 </span>
                 <h3 class="mt-5 font-display text-xl font-semibold text-cream">Geen auto's gevonden</h3>
-                <p class="mt-2 max-w-sm text-sm text-cream/65">
+                <p class="mt-2 max-w-sm text-sm text-cream/65" x-show="hasActiveFilters">
                     Er zijn geen auto's die aan deze filters voldoen. Probeer de prijs- of
                     bouwjaargrenzen te verruimen, of wis een filter.
                 </p>
-                <button @click="reset()" type="button" class="btn btn-primary mt-6">Filters wissen</button>
+                <button @click="reset()" x-show="hasActiveFilters" type="button" class="btn btn-primary mt-6">Filters wissen</button>
+                <a href="{{ route('diensten', ['onderwerp' => 'zoekopdracht']) }}#contact" class="btn btn-outline mt-3">Laat ons hem zoeken</a>
             </div>
         </div>
     </div>
@@ -139,7 +140,7 @@
                 </span>
                 <button @click="closeDrawer()" type="button" aria-label="Filters sluiten" class="btn btn-ghost -mr-2"><x-icon name="x" class="h-5 w-5" /></button>
             </div>
-            <div class="min-h-0 overflow-y-auto px-5 py-6">
+            <div class="min-h-0 overflow-y-auto overscroll-contain px-5 py-6">
                 @include('cars.partials.filters', ['idp' => 'lade'])
             </div>
             <div class="flex shrink-0 items-center gap-3 border-t border-hairline px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

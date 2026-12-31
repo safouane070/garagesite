@@ -90,4 +90,18 @@ class StockCacheTest extends TestCase
             ->assertDontSee('brand=BMW', false)
             ->assertSee('Zoek je een Audi, Cupra, SEAT of Škoda?');
     }
+
+    /** Weinig voorraad of ontbrekende gegevens: geen lege koppen, geen "€ 0", geen "1 auto's". */
+    public function test_small_stock_and_missing_price_read_normally(): void
+    {
+        $this->get(route('home'))->assertOk()->assertDontSee('Onze aanraders')->assertDontSee('Net binnengereden');
+
+        $car = Car::factory()->create(['status' => CarStatus::Available, 'brand' => 'Volkswagen', 'price' => 0, 'is_featured' => true]);
+
+        $this->get(route('home'))->assertOk()
+            ->assertSee('Onze aanraders')->assertDontSee('Net binnengereden')
+            ->assertSee('Prijs op aanvraag')->assertDontSee('€ 0<', false)
+            ->assertSee('Toon 1 auto<', false);
+        $this->get(route('cars.show', $car))->assertOk()->assertSee('Prijs op aanvraag')->assertDontSee('"offers"', false);
+    }
 }

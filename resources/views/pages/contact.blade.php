@@ -27,9 +27,9 @@
                         <x-icon name="arrow-up-right" class="hidden h-5 w-5 opacity-60 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 md:block" />
                     </span>
                     <span class="min-w-0">
-                        <span class="block text-sm opacity-80">{{ $label }}</span>
+                        <span class="block text-sm opacity-95">{{ $label }}</span>
                         <span class="block font-display text-xl font-bold leading-tight xl:text-2xl">{{ $value }}</span>
-                        <span class="mt-1 block text-sm opacity-80">{{ $sub }}</span>
+                        <span class="mt-1 block text-sm opacity-95">{{ $sub }}</span>
                     </span>
                 </a>
             @endforeach

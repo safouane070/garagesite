@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <h1 class="mb-3 font-display text-2xl font-bold text-cream">Bevestig je wachtwoord</h1>
     <div class="mb-4 text-sm text-cream/70">
         {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
     </div>

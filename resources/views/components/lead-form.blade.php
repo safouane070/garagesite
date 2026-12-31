@@ -47,7 +47,7 @@
             @endif
 
             <form method="POST" action="{{ route('leads.store') }}" data-fab-avoid
-                  x-data="{ busy: false }" x-init="$store.lead.type = @js($initialType)"
+                  x-data="{ busy: false }" x-init="$store.lead.type = @js($initialType); $nextTick(() => $el.querySelector('[aria-invalid]')?.focus())"
                   {{-- pageshow: na 'Terug' zet de browser de pagina bevroren terug, met een dode knop. --}}
                   @submit="busy = true" @pageshow.window="busy = false"
                   class="grid gap-5 sm:grid-cols-2">
@@ -90,13 +90,13 @@
 
                 <div>
                     <label class="field-label" for="lead-email">E-mailadres</label>
-                    <input id="lead-email" @error('email') aria-invalid="true" aria-describedby="lead-email-error" @enderror name="email" type="email" value="{{ old('email') }}" class="field-input" required autocomplete="email">
+                    <input id="lead-email" @error('email') aria-invalid="true" aria-describedby="lead-email-error" @enderror name="email" type="email" spellcheck="false" value="{{ old('email') }}" class="field-input" required autocomplete="email">
                     @error('email') <p id="lead-email-error" class="field-hint text-rose-300">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="sm:col-span-2">
                     <label class="field-label" for="lead-phone">Telefoonnummer <span class="text-cream/60">(optioneel)</span></label>
-                    <input id="lead-phone" @error('phone') aria-invalid="true" aria-describedby="lead-phone-error" @enderror name="phone" value="{{ old('phone') }}" class="field-input" autocomplete="tel" inputmode="tel">
+                    <input id="lead-phone" @error('phone') aria-invalid="true" aria-describedby="lead-phone-error" @enderror name="phone" type="tel" value="{{ old('phone') }}" class="field-input" autocomplete="tel">
                     @error('phone') <p id="lead-phone-error" class="field-hint text-rose-300">{{ $message }}</p> @enderror
                 </div>
 

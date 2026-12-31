@@ -87,25 +87,25 @@
                 <h2 class="h-section text-white">Financial of operational?</h2>
                 <p class="mt-4 leading-relaxed text-cream/75">Bij financial lease koop je de auto en betaal je in termijnen. Bij operational lease huur je hem. Wij bieden financial lease aan.</p>
             </div>
-            <table class="w-full border-collapse text-left text-sm sm:text-base lg:col-span-8">
+            <table class="w-full table-fixed border-collapse [overflow-wrap:anywhere] text-left text-[0.8125rem] min-[400px]:text-sm sm:text-base lg:col-span-8">
                 <thead>
                     <tr class="border-b border-cream/30 align-bottom">
-                        <td class="w-1/4 pb-3"></td>
-                        <th scope="col" class="w-[37%] pb-3 pr-4 font-display text-lg font-semibold text-white">Financial</th>
-                        <th scope="col" class="pb-3 font-display text-lg font-semibold text-cream/70">Operational</th>
+                        <td class="w-[31%] pb-3 sm:w-1/4"></td>
+                        <th scope="col" class="w-[32%] pb-3 pr-3 font-display text-base sm:w-[37%] sm:pr-4 sm:text-lg font-semibold text-white">Financial</th>
+                        <th scope="col" class="pb-3 font-display text-base sm:text-lg font-semibold text-cream/70">Operational</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ([
-                        ['Kenteken', 'Op jouw naam', 'Op naam van de leasemaatschappij'],
+                        ['Kenteken', 'Op jouw naam', 'Op naam van het leasebedrijf'],
                         ['Na afloop', 'De auto is van jou', 'Je levert hem in'],
                         ['Onderhoud en verzekering', 'Regel je zelf', 'Zit meestal in het maandbedrag'],
                         ['Kilometers', 'Zoveel je wilt', 'Vast aantal per jaar'],
                         ['Aftrekbaar', 'Doorgaans rente en afschrijving', 'Doorgaans het maandbedrag'],
                     ] as [$label, $financial, $operational])
                         <tr class="border-b border-hairline align-top">
-                            <th scope="row" class="py-4 pr-4 font-normal text-cream/60">{{ $label }}</th>
-                            <td class="py-4 pr-4 font-medium text-cream">{{ $financial }}</td>
+                            <th scope="row" class="py-4 pr-3 font-normal text-cream/60 sm:pr-4">{{ $label }}</th>
+                            <td class="py-4 pr-3 font-medium text-cream sm:pr-4">{{ $financial }}</td>
                             <td class="py-4 text-cream/65">{{ $operational }}</td>
                         </tr>
                     @endforeach
@@ -121,7 +121,7 @@
             <div class="container-x scroll-mt-24 py-16 lg:py-24">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <h2 class="h-section text-white">Direct te leasen</h2>
-                    <a href="{{ route('cars.index') }}" class="group inline-flex items-center gap-2 py-2 text-sm text-cream/70 transition-colors hover:text-brass-300">
+                    <a href="{{ route('cars.index') }}" class="group inline-flex items-center gap-2 py-3 text-sm text-cream/70 transition-colors hover:text-brass-300">
                         Alle auto's met leaseprijs <x-icon name="arrow-right" class="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-0.5" />
                     </a>
                 </div>

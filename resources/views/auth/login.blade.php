@@ -35,7 +35,7 @@
                 Onthoud mij
             </label>
             @if (Route::has('password.request'))
-                <a href="{{ route('password.request') }}" class="text-sm text-cream/70 transition hover:text-brass-300">
+                <a href="{{ route('password.request') }}" class="-my-3 py-3 text-sm text-cream/70 transition hover:text-brass-300">
                     Wachtwoord vergeten?
                 </a>
             @endif

@@ -36,7 +36,7 @@
                     <label for="plate" class="field-label">Kenteken</label>
                     <div class="flex h-12 overflow-hidden rounded-[4px] bg-[#F6BE00] focus-within:ring-2 focus-within:ring-cream">
                         <span class="flex w-8 shrink-0 items-end justify-center bg-[#003DA5] pb-1.5 text-xs font-bold text-white" aria-hidden="true">NL</span>
-                        <input id="plate" x-model="plate" required minlength="6" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB-123-C"
+                        <input id="plate" x-model="plate" required translate="no" minlength="6" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB-123-C"
                                class="w-full min-w-0 border-0 bg-transparent px-3 font-display text-xl font-bold uppercase tracking-wider text-ink placeholder:text-ink/35 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0">
                     </div>
                 </div>
@@ -95,7 +95,7 @@
             <div class="py-12 lg:col-start-2 lg:py-20 lg:pl-16">
                 <h2 class="h-section text-white">Een occasion kopen</h2>
                 <p class="mt-4 max-w-lg leading-relaxed text-cream/75">Elke auto staat online met prijs, kilometerstand, uitrusting en foto's. In de showroom kun je hem bekijken en een proefrit maken. Dit zit bij de prijs in:</p>
-                <ul class="mt-6 grid max-w-lg gap-x-6 gap-y-3 text-cream sm:grid-cols-[auto_1fr] lg:grid-cols-1 xl:grid-cols-[auto_1fr]">
+                <ul class="mt-6 grid max-w-lg gap-x-6 gap-y-3 text-cream sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-[auto_1fr]">
                     @foreach ([config('brand.trust.warranty_months') . ' maanden BOVAG-garantie', 'Nieuwe APK', 'Onderhoudsbeurt vooraf', 'Geen afleverkosten'] as $item)
                         <li class="flex gap-3"><x-icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-brass-400" /> {{ $item }}</li>
                     @endforeach
@@ -105,7 +105,7 @@
                         <a href="{{ route('cars.index', ['brand' => $brand]) }}" class="filter-chip border-hairline text-cream/85 hover:border-brass-400/60 hover:text-white">{{ $brand }} <span class="text-cream/55 tabular">{{ $count }}</span></a>
                     @endforeach
                 </div>
-                <a href="{{ route('cars.index') }}" class="btn btn-primary mt-6">Bekijk alle {{ array_sum($stock) }} auto's <x-icon name="arrow-right" class="h-4 w-4" /></a>
+                <a href="{{ route('cars.index') }}" class="btn btn-primary mt-6">@if (array_sum($stock) > 1) Bekijk alle {{ array_sum($stock) }} auto's @else Bekijk het aanbod @endif <x-icon name="arrow-right" class="h-4 w-4" /></a>
             </div>
         </div>
     </section>

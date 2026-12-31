@@ -13,7 +13,7 @@
     $forSale = $car->status !== \App\Enums\CarStatus::Sold;
     $whatsappText = 'Hallo, ik heb interesse in de ' . $car->title() . ' (' . $car->formattedPrice() . '): ' . route('cars.show', $car);
 
-    $vehicleLd = [
+    $vehicleLd = array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'Vehicle',
         'name' => $car->title(),
@@ -28,7 +28,7 @@
         'mileageFromOdometer' => ['@type' => 'QuantitativeValue', 'value' => $car->mileage, 'unitCode' => 'KMT'],
         'image' => $images->map->url()->values(),
         'description' => \App\Support\CarDescription::display($car),
-        'offers' => [
+        'offers' => $car->price <= 0 ? null : [
             '@type' => 'Offer',
             'price' => number_format((float) $car->price, 2, '.', ''),
             'priceCurrency' => 'EUR',
@@ -37,7 +37,7 @@
                 : 'https://schema.org/InStock',
             'url' => route('cars.show', $car),
         ],
-    ];
+    ]);
 @endphp
 
 {{-- Bouwjaar + km in de titel: de dealer heeft soms vijf identieke auto's; zo heeft elk tabblad,
@@ -81,6 +81,7 @@
                          {{-- 67vw: ±2x scherpte is op een 3x-telefoon genoeg; anders kiest hij toch de 2000 px-foto. --}}
                          sizes="(min-width: 1024px) 58vw, 67vw"
                          :src="current" :srcset="srcsets[i] || ''" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (i + 1)"
+                         onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
                          fetchpriority="high" decoding="async" @click="open()"
                          class="photo-fx h-full w-full cursor-zoom-in object-cover">
                     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-scrim/30 to-transparent"></div>
@@ -91,10 +92,12 @@
                         <x-icon name="maximize" class="h-4 w-4" /> Vergroot
                     </button>
 
+                    @if ($images->count() > 1)
                     {{-- Teller: linksonder, rechtsboven staan op elke foto de BOVAG- en RDW-borden. --}}
                     <div class="absolute bottom-4 left-4 rounded-[3px] bg-scrim/70 px-2.5 py-1 text-xs text-onscrim/80 tabular backdrop-blur-md">
                         <span x-text="i + 1">1</span> / <span x-text="images.length">{{ $images->count() }}</span>
                     </div>
+                    @endif
 
                     {{-- Navigatie --}}
                     <template x-if="images.length > 1">
@@ -110,7 +113,7 @@
                         </div>
                     </template>
                 @else
-                    <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-cream/25">
+                    <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-cream/60">
                         <x-icon name="car" class="h-10 w-10" /><span class="text-xs">Geen foto</span>
                     </div>
                 @endif
@@ -328,7 +331,7 @@
 
             {{-- Belofte van de dealer, geen optie van de auto: daarom een eigen vak, zonder icoontjes
                  die het op de optielijst lieten lijken. --}}
-            <aside class="{{ $optionCount ? 'lg:col-span-4' : 'lg:col-span-6 lg:col-start-4' }}">
+            <aside aria-label="Inbegrepen bij aflevering" class="{{ $optionCount ? 'lg:col-span-4' : 'lg:col-span-6 lg:col-start-4' }}">
                 <div class="rounded-[4px] border border-hairline bg-graphite-700/40 p-6 lg:sticky lg:top-24">
                     <h2 class="font-display text-lg font-bold text-white">Inbegrepen bij aflevering</h2>
                     <ul class="mt-3 divide-y divide-hairline text-sm text-cream/80">
@@ -391,7 +394,7 @@
             <div class="container-x flex items-center gap-2 py-3">
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-xs text-cream/65">{{ $car->brand }} {{ $car->model }}</p>
-                    <p class="font-display text-xl font-bold leading-tight text-white tabular">{{ $car->formattedPrice() }}</p>
+                    <p class="truncate font-display text-lg font-bold leading-tight text-white tabular sm:text-xl">{{ $car->formattedPrice() }}</p>
                 </div>
                 <a href="tel:{{ config('brand.contact.phone_href') }}" class="btn btn-outline h-11 w-11 shrink-0 px-0" aria-label="Bel ons">
                     <x-icon name="phone" class="h-5 w-5" />

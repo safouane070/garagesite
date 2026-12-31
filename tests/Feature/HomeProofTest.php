@@ -45,6 +45,7 @@ class HomeProofTest extends TestCase
     /** Rustige hero: de nieuwste auto's staan één keer op de pagina (in de rail), niet ook in de hero. */
     public function test_newest_cars_appear_once_in_the_rail(): void
     {
+        Car::factory()->count(4)->create(['status' => CarStatus::Available, 'is_featured' => true]);
         $car = Car::factory()->create(['status' => CarStatus::Available, 'price' => 30000, 'mileage' => 40000, 'is_featured' => false]);
 
         $html = $this->get('/')->assertOk()->assertSee('Net binnengereden')->getContent();

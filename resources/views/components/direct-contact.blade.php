@@ -1,7 +1,7 @@
 @props(['message' => null]) {{-- message: vast ingevuld WhatsApp-bericht, bv. over deze auto --}}
 
 {{-- Naast een formulier: de snelle weg (bellen, appen) met de actuele openingsstatus. --}}
-<aside {{ $attributes }}>
+<aside aria-label="Direct contact" {{ $attributes }}>
     <div class="lg:sticky lg:top-28">
         <h2 class="font-display text-2xl font-bold text-cream">Liever meteen iemand spreken?</h2>
         <x-open-status class="mt-3" />

@@ -221,16 +221,16 @@
             <div class="container-x flex flex-col items-center justify-between gap-3 pb-24 pt-5 text-center text-xs text-cream/55 sm:flex-row sm:py-5 sm:text-left">
                 <span>&copy; {{ date('Y') }} {{ config('brand.company.legal_name') ?: config('app.name') }} · Alle rechten voorbehouden{{ config('brand.company.kvk') ? ' · KvK ' . config('brand.company.kvk') : '' }}{{ config('brand.company.vat') ? ' · btw ' . config('brand.company.vat') : '' }}</span>
                 <span class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-                    <a href="{{ route('voorwaarden') }}" class="-my-2.5 py-2.5 transition hover:text-brass-300">Algemene voorwaarden</a>
-                    <a href="{{ route('privacy') }}" class="-my-2.5 py-2.5 transition hover:text-brass-300">Privacybeleid</a>
-                    <a href="{{ route('login') }}" class="-my-2.5 py-2.5 transition hover:text-brass-300">Beheer</a>
+                    <a href="{{ route('voorwaarden') }}" class="-my-3.5 py-3.5 transition hover:text-brass-300">Algemene voorwaarden</a>
+                    <a href="{{ route('privacy') }}" class="-my-3.5 py-3.5 transition hover:text-brass-300">Privacybeleid</a>
+                    <a href="{{ route('login') }}" class="-my-3.5 px-1 py-3.5 transition hover:text-brass-300">Beheer</a>
                 </span>
             </div>
         </div>
-    </footer>
 
-    {{-- Zwevende WhatsApp-knop, site-breed --}}
-    <x-whatsapp-button floating :text="$whatsappText" @class(['max-lg:hidden' => $actionBar]) />
+        {{-- Zwevende WhatsApp-knop, site-breed; in de footer zodat schermlezers hem bij de contactgegevens vinden. --}}
+        <x-whatsapp-button floating :text="$whatsappText" @class(['max-lg:hidden' => $actionBar]) />
+    </footer>
 
     {{-- De volgende pagina staat al klaar zodra iemand een link aanwijst: doorklikken is dan direct.
          Een voorbereide autopagina telt pas als weergave wanneer hij echt geopend wordt (zie cars.viewed). --}}

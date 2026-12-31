@@ -118,12 +118,12 @@
                             <p class="mt-3 break-words font-display text-lg font-semibold text-cream">{{ $lead->name }}</p>
                             <div class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm">
                                 <a href="mailto:{{ $lead->email }}?subject={{ rawurlencode($replySubject) }}"
-                                   class="inline-flex min-w-0 items-center gap-1.5 text-cream/75 transition hover:text-brass-300">
+                                   class="inline-flex min-w-0 items-center gap-1.5 py-2.5 text-cream/75 lg:py-0 transition hover:text-brass-300">
                                     <x-icon name="mail" class="h-4 w-4 shrink-0" /> <span class="break-all">{{ $lead->email }}</span>
                                 </a>
                                 @if ($lead->phone)
                                     <a href="tel:{{ preg_replace('/[^0-9+]/', '', $lead->phone) }}"
-                                       class="inline-flex items-center gap-1.5 text-cream/75 transition hover:text-brass-300">
+                                       class="inline-flex items-center gap-1.5 py-2.5 text-cream/75 lg:py-0 transition hover:text-brass-300">
                                         <x-icon name="phone" class="h-4 w-4" /> {{ $lead->phone }}
                                     </a>
                                 @endif

@@ -65,7 +65,7 @@
                         @endforeach
                     </select>
                     <button type="submit" class="btn btn-primary col-span-2 sm:col-span-1">
-                        <span>Toon <span class="tabular" x-text="n">{{ $stock }}</span> auto's</span> <x-icon name="arrow-right" class="h-4 w-4" />
+                        <span class="tabular" x-text="n ? `Toon ${n} ${n === 1 ? 'auto' : 'auto\'s'}` : 'Geen auto\'s, zie alles'">Toon {{ $stock }} {{ $stock === 1 ? 'auto' : "auto's" }}</span> <x-icon name="arrow-right" class="h-4 w-4" />
                     </button>
                 </form>
 
@@ -103,6 +103,7 @@
 
     {{-- ═══════════ NET BINNEN ═══════════
          Zelfde opzet als de aanraders: één rij. --}}
+    @if ($newest !== '')
     <section class="pb-10 pt-6 sm:pb-16 sm:pt-8">
         <div class="container-x flex items-end justify-between gap-4">
             <h2 class="h-section text-cream">Net binnengereden</h2>
@@ -120,6 +121,7 @@
             </a>
         </div>
     </section>
+    @endif
 
 
     {{-- ═══════════ DIENSTEN · lijst, geen kaartjes ═══════════ --}}

@@ -22,7 +22,7 @@
     @if ($isEdit) @method('PATCH') @endif
 
     {{-- ══ Hoofdkolom ══ --}}
-    <div class="space-y-8 lg:col-span-8">
+    <div class="min-w-0 space-y-8 lg:col-span-8">
         {{-- Kerngegevens --}}
         <section class="surface p-6">
             <h2 class="font-display text-lg font-semibold text-cream">Kerngegevens</h2>
@@ -154,10 +154,10 @@
             <div class="mt-4 max-h-80 scroll-thin overflow-y-auto rounded-[4px] border border-hairline bg-graphite-800 p-2">
                 <div class="grid gap-x-4 sm:grid-cols-2">
                     <template x-for="opt in filtered" :key="opt">
-                        <label class="flex cursor-pointer items-center gap-2.5 rounded-[3px] px-2 py-1.5 text-sm text-cream/85 transition hover:bg-graphite-700">
+                        <label class="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-[3px] px-2 py-2.5 lg:py-1.5 text-sm text-cream/85 transition hover:bg-graphite-700">
                             <input type="checkbox" name="options[]" :value="opt" x-model="selected"
                                    class="h-4 w-4 shrink-0 rounded border-hairline bg-graphite-700 text-brass-500 focus:ring-brass-500/40">
-                            <span x-text="opt"></span>
+                            <span class="min-w-0 [overflow-wrap:anywhere]" x-text="opt"></span>
                         </label>
                     </template>
                     <p x-show="!filtered.length" class="px-2 py-3 text-sm text-cream/60">Geen optie gevonden voor "<span x-text="q"></span>".</p>
@@ -296,13 +296,13 @@
                             @csrf @method('PATCH')
                             <input type="hidden" name="direction" value="left">
                             <button type="submit" @disabled($first) aria-label="Foto {{ $loop->iteration }} naar voren"
-                                    class="rounded-[3px] p-1.5 text-cream/70 hover:bg-white/5 hover:text-cream disabled:opacity-25"><x-icon name="chevron-left" class="h-4 w-4" /></button>
+                                    class="rounded-[3px] p-3 text-cream/70 hover:bg-white/5 hover:text-cream lg:p-1.5 disabled:opacity-25"><x-icon name="chevron-left" class="h-4 w-4" /></button>
                         </form>
                         <form method="POST" action="{{ route('admin.cars.images.move', [$car, $image]) }}">
                             @csrf @method('PATCH')
                             <input type="hidden" name="direction" value="right">
                             <button type="submit" @disabled($last) aria-label="Foto {{ $loop->iteration }} naar achteren"
-                                    class="rounded-[3px] p-1.5 text-cream/70 hover:bg-white/5 hover:text-cream disabled:opacity-25"><x-icon name="chevron-right" class="h-4 w-4" /></button>
+                                    class="rounded-[3px] p-3 text-cream/70 hover:bg-white/5 hover:text-cream lg:p-1.5 disabled:opacity-25"><x-icon name="chevron-right" class="h-4 w-4" /></button>
                         </form>
                         @unless ($first)
                             <form method="POST" action="{{ route('admin.cars.images.primary', [$car, $image]) }}">
@@ -313,7 +313,7 @@
                         <form method="POST" action="{{ route('admin.cars.images.destroy', [$car, $image]) }}" class="ml-auto"
                               onsubmit="return confirm('Deze foto verwijderen?');">
                             @csrf @method('DELETE')
-                            <button type="submit" aria-label="Foto {{ $loop->iteration }} verwijderen" class="rounded-[3px] p-1.5 text-rose-300 hover:bg-rose-500/10 hover:text-rose-200"><x-icon name="trash" class="h-4 w-4" /></button>
+                            <button type="submit" aria-label="Foto {{ $loop->iteration }} verwijderen" class="rounded-[3px] p-3 text-rose-300 lg:p-1.5 hover:bg-rose-500/10 hover:text-rose-200"><x-icon name="trash" class="h-4 w-4" /></button>
                         </form>
                     </div>
                 </li>

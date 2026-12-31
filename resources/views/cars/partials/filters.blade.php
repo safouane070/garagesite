@@ -92,7 +92,7 @@
         <div class="relative mt-5 h-5">
             <div class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-graphite-500"></div>
             <div class="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-brass-500"
-                 :style="`left:${(price[0]-bounds.priceMin)/(bounds.priceMax-bounds.priceMin)*100}%;right:${100-(price[1]-bounds.priceMin)/(bounds.priceMax-bounds.priceMin)*100}%`"></div>
+                 :style="`left:${(price[0]-bounds.priceMin)/(bounds.priceMax-bounds.priceMin||1)*100}%;right:${100-(price[1]-bounds.priceMin)/(bounds.priceMax-bounds.priceMin||1)*100}%`"></div>
             <input type="range" class="dual-range" :min="bounds.priceMin" :max="bounds.priceMax" step="500"
                    x-model.number="price[0]" @input="price[0]=Math.min(price[0],price[1]); apply()" aria-label="Minimumprijs">
             <input type="range" class="dual-range" :min="bounds.priceMin" :max="bounds.priceMax" step="500"
@@ -109,7 +109,7 @@
         <div class="relative mt-5 h-5">
             <div class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-graphite-500"></div>
             <div class="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-brass-500"
-                 :style="`left:${(year[0]-bounds.yearMin)/(bounds.yearMax-bounds.yearMin)*100}%;right:${100-(year[1]-bounds.yearMin)/(bounds.yearMax-bounds.yearMin)*100}%`"></div>
+                 :style="`left:${(year[0]-bounds.yearMin)/(bounds.yearMax-bounds.yearMin||1)*100}%;right:${100-(year[1]-bounds.yearMin)/(bounds.yearMax-bounds.yearMin||1)*100}%`"></div>
             <input type="range" class="dual-range" :min="bounds.yearMin" :max="bounds.yearMax" step="1"
                    x-model.number="year[0]" @input="year[0]=Math.min(year[0],year[1]); apply()" aria-label="Vroegste bouwjaar">
             <input type="range" class="dual-range" :min="bounds.yearMin" :max="bounds.yearMax" step="1"

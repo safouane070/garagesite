@@ -170,7 +170,7 @@
                                         @csrf @method('PATCH')
                                         <div class="relative inline-block">
                                             <select name="status" @change="$el.form.submit()" aria-label="Status van {{ $car->title() }}"
-                                                    class="appearance-none rounded-[3px] border border-hairline bg-graphite-800 py-1.5 pl-3 pr-8 text-xs text-cream focus:border-brass-500 focus:ring-1 focus:ring-brass-500">
+                                                    class="appearance-none rounded-[3px] border border-hairline bg-graphite-800 py-2.5 pl-3 pr-8 text-xs lg:py-1.5 text-cream focus:border-brass-500 focus:ring-1 focus:ring-brass-500">
                                                 @foreach (\App\Enums\CarStatus::cases() as $status)
                                                     <option value="{{ $status->value }}" @selected($car->status === $status)>{{ $status->label() }}</option>
                                                 @endforeach
@@ -187,11 +187,11 @@
                                 <td class="px-4 py-3">
                                     <div class="flex items-center justify-end gap-1">
                                         <a href="{{ route('cars.show', $car) }}" target="_blank" rel="noopener"
-                                           class="flex h-8 w-8 items-center justify-center rounded-[3px] text-cream/65 transition hover:bg-white/5 hover:text-cream" title="Bekijk op site" aria-label="{{ $car->title() }} bekijken op de site">
+                                           class="flex h-10 w-10 items-center lg:h-8 lg:w-8 justify-center rounded-[3px] text-cream/65 transition hover:bg-white/5 hover:text-cream" title="Bekijk op site" aria-label="{{ $car->title() }} bekijken op de site">
                                             {!! $icons['arrow-up-right'] !!}
                                         </a>
                                         <a href="{{ route('admin.cars.edit', $car) }}"
-                                           class="flex h-8 w-8 items-center justify-center rounded-[3px] text-cream/65 transition hover:bg-white/5 hover:text-brass-300" title="Bewerken" aria-label="{{ $car->title() }} bewerken">
+                                           class="flex h-10 w-10 items-center lg:h-8 lg:w-8 justify-center rounded-[3px] text-cream/65 transition hover:bg-white/5 hover:text-brass-300" title="Bewerken" aria-label="{{ $car->title() }} bewerken">
                                             {!! $icons['pencil'] !!}
                                         </a>
                                         <form method="POST" action="{{ route('admin.cars.destroy', $car) }}"
@@ -199,7 +199,7 @@
                                                   . ($car->dealer_slug && config('brand.dealer_site_url') ? "\n\nLet op: deze auto komt van de dealersite. Staat hij daar nog, dan komt hij morgen terug. Verkocht? Zet de status dan op Verkocht." : '')) }});">
                                             @csrf @method('DELETE')
                                             <button type="submit" title="Verwijderen" aria-label="{{ $car->title() }} verwijderen"
-                                                    class="flex h-8 w-8 items-center justify-center rounded-[3px] text-cream/65 transition hover:bg-rose-500/10 hover:text-rose-300">
+                                                    class="flex h-10 w-10 items-center lg:h-8 lg:w-8 justify-center rounded-[3px] text-cream/65 transition hover:bg-rose-500/10 hover:text-rose-300">
                                                 {!! $icons['trash'] !!}
                                             </button>
                                         </form>

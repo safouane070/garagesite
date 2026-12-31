@@ -46,6 +46,16 @@
         @apply bg-ink text-cream font-sans;
     }
 
+    /* Teksten uit het beheer en de sync: een lang woord of webadres mag de pagina niet oprekken. */
+    main :is(h1, h2, h3, p, li, dd, blockquote) {
+        overflow-wrap: anywhere;
+    }
+
+    /* Geen dubbeltik-zoom op knoppen: een tik reageert dan meteen. */
+    a, button, summary, label {
+        touch-action: manipulation;
+    }
+
     /* Warme selectiekleur i.p.v. het standaard felblauw. */
     ::selection {
         @apply bg-brass-500/30 text-cream;
@@ -272,6 +282,12 @@
         }
         .car-rail::-webkit-scrollbar { display: none; }
         .car-rail > * { @apply w-[74%] shrink-0 snap-start sm:w-[42%]; }
+    }
+
+    /* Foto die niet laadt (zie onerror in de weergave): nette melding i.p.v. een kapot plaatje. */
+    .geen-foto::after {
+        content: 'Geen foto';
+        @apply absolute inset-0 flex items-center justify-center text-xs text-cream/60;
     }
 
     /* Schuif over de volle breedte met een groot grijpvlak (lease-rekenhulp). */

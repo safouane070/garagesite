@@ -25,7 +25,7 @@
     <header class="sticky top-0 z-40 border-b border-hairline bg-ink/85 backdrop-blur-lg">
         <div class="container-x flex h-16 items-center justify-between gap-3">
             <div class="flex min-w-0 items-center gap-2 sm:gap-6">
-                <a href="{{ route('admin.dashboard') }}" aria-label="Naar de voorraad" class="shrink-0"><x-brand-mark compact /></a>
+                <a href="{{ route('admin.dashboard') }}" aria-label="Naar de voorraad" class="-m-1 p-1 shrink-0"><x-brand-mark compact /></a>
 
                 <nav class="flex items-center gap-1" aria-label="Beheer">
                     @foreach ($sections as $s)

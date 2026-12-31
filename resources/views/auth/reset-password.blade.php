@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <h1 class="mb-3 font-display text-2xl font-bold text-cream">Nieuw wachtwoord</h1>
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 
