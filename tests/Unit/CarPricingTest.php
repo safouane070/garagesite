@@ -7,12 +7,15 @@ use Tests\TestCase;
 
 class CarPricingTest extends TestCase
 {
-    /** Bedragen zoals de calculator van FinancialLease.nl (id 1262) ze in nov 2026 gaf. */
+    /**
+     * Bedragen van de calculator van FinancialLease.nl (id 1262) op 31 dec 2026: 72 maanden, slottermijn
+     * 15%, naar boven afgerond zoals zij doen. Rond € 25.000 springt de rente van 10,99% naar 9,99%.
+     */
     public function test_monthly_matches_the_lease_partners_calculator(): void
     {
-        foreach ([20000 => 345, 65950 => 1209, 120000 => 2223] as $price => $expected) {
-            $monthly = (new Car(['price' => $price]))->monthlyFrom();
-            $this->assertEqualsWithDelta($expected, $monthly, 2, "prijs {$price}");
+        foreach ([7500 => 132, 10000 => 176, 15000 => 264, 19950 => 351, 20000 => 351, 24999 => 439, 25000 => 425,
+            35000 => 595, 50000 => 850, 65950 => 1121, 120000 => 2039] as $price => $expected) {
+            $this->assertSame($expected, (new Car(['price' => $price]))->monthlyFrom(), "prijs {$price}");
         }
     }
 
@@ -21,7 +24,7 @@ class CarPricingTest extends TestCase
         $btw = new Car(['price' => 60500, 'vat_deductible' => true]);
         $this->assertSame(50000, $btw->leaseAmount());
         $this->assertLessThan((new Car(['price' => 60500]))->monthlyFrom(), $btw->monthlyFrom());
-        $this->assertStringContainsString('leasePrice=50000', $btw->leaseCalculatorUrl());
+        $this->assertSame(7500.0, $btw->leaseClosing());
     }
 
     public function test_no_lease_indication_for_cheap_cars(): void

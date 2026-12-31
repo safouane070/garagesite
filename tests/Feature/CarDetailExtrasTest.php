@@ -88,8 +88,22 @@ class CarDetailExtrasTest extends TestCase
         $this->get(route('cars.show', $car))
             ->assertOk()
             ->assertSee('Voor ondernemers')
-            ->assertSee('€ 345', false)
-            ->assertSee('financiallease.nl/dealer/calculator', false);
+            ->assertSee('€ 351', false)
+            ->assertSee('€ 3.000 slottermijn')
+            // Niet naar de partner: die negeert de autoprijs en geeft boven € 20.000 een foutmelding.
+            ->assertDontSee('financiallease.nl/dealer/calculator', false)
+            ->assertSee(route('financial-lease', ['prijs' => 20000]).'#rekenen', false);
+    }
+
+    public function test_lease_page_starts_with_the_price_of_the_car(): void
+    {
+        $this->get(route('financial-lease', ['prijs' => 39950]))->assertOk()
+            ->assertSeeText('Leasebedrag € 39.950')->assertSeeText('€ 679 p/m')->assertSee('amount: 39950', false);
+        // Onzin of buiten het bereik: gewoon het standaardvoorbeeld, of de dichtstbijzijnde grens.
+        $this->get(route('financial-lease').'?prijs[]=x')->assertOk()->assertSeeText('Leasebedrag € 20.000');
+        $this->get(route('financial-lease', ['prijs' => 'abc']))->assertOk()->assertSeeText('Leasebedrag € 20.000');
+        $this->get(route('financial-lease', ['prijs' => 1]))->assertOk()->assertSeeText('Leasebedrag € 7.500');
+        $this->get(route('financial-lease', ['prijs' => 9999999]))->assertOk()->assertSeeText('Leasebedrag € 100.000');
     }
 
     public function test_admin_can_mark_and_unmark_a_vat_car(): void

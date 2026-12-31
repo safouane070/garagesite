@@ -251,8 +251,8 @@
                         vanaf <span class="font-semibold text-cream tabular">€ {{ number_format($monthly, 0, ',', '.') }}</span> p/m
                     </p>
                     <p class="mt-1 max-w-sm text-xs leading-relaxed text-cream/55">
-                        Voor ondernemers. {{ $lease['months'] }} maanden, geen aanbetaling, € {{ number_format($lease['closing'], 0, ',', '.') }} slottermijn{{ $car->isVatDeductible() ? ', over de prijs excl. btw' : '' }}.
-                        <a href="{{ $car->leaseCalculatorUrl() }}" target="_blank" rel="noopener"
+                        Voor ondernemers. {{ $lease['months'] }} maanden, geen aanbetaling, € {{ number_format($car->leaseClosing(), 0, ',', '.') }} slottermijn{{ $car->isVatDeductible() ? ', over de prijs excl. btw' : '' }}.
+                        <a href="{{ route('financial-lease', ['prijs' => $car->leaseAmount()]) }}#rekenen"
                            class="text-cream/80 underline decoration-cream/25 underline-offset-4 transition-colors hover:text-brass-300">Bereken je eigen bedrag</a>
                     </p>
                 @endif

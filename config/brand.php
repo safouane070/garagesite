@@ -104,14 +104,15 @@ return [
     'finance' => [
         // "Vanaf"-maandbedrag op kaart en detailpagina. Dit zijn de standaardwaarden
         // van de calculator van de leasepartner zelf (financiallease.nl/dealer/calculator,
-        // calculator_id 1262): 72 mnd, geen aanbetaling, € 3.000 slottermijn. De rente is
-        // teruggerekend uit drie bedragen van die calculator (nov 2026: € 20.000 → € 345,
-        // € 65.950 → € 1.209, € 120.000 → € 2.223 p/m); herijk als die bedragen veranderen.
+        // calculator_id 1262): 72 mnd, geen aanbetaling, slottermijn 15% van de prijs (bij 72
+        // maanden ook hun maximum). Rente teruggerekend uit hun bedragen van 31 dec 2026, tot op
+        // de cent gelijk (zie CarPricingTest). Veranderen ze hun rente, pas dan 'rates' aan.
         'lease' => [
             'calculator_id' => env('BRAND_FL_CALCULATOR_ID', '1262'),
             'months' => 72,
-            'rate' => 10.5,          // nominale jaarrente in %
-            'closing' => 3000,       // slottermijn in euro
+            // Nominale jaarrente in %, vanaf dit leasebedrag (prijs min aanbetaling).
+            'rates' => [0 => 10.99, 25000 => 9.99],
+            'closing_pct' => 15,     // slottermijn in % van de prijs
             'min_price' => 7500,     // daaronder geen lease-indicatie
             // FinancialLease.nl biedt tweedehands auto's "tussen de 0 en 12 jaar oud" aan
             // (financiallease.nl/financial-lease-a-z, nov 2026); ouder: geen lease-indicatie.

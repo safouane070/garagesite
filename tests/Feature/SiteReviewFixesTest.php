@@ -52,15 +52,15 @@ class SiteReviewFixesTest extends TestCase
             ->assertSee('Klantreviews');
     }
 
-    /** Rekenvoorbeeld = dezelfde bedragen als de calculator van de leasepartner (€ 20.000 → € 345). */
+    /** Rekenvoorbeeld = dezelfde bedragen als de calculator van de leasepartner (€ 20.000 → € 351). */
     public function test_financial_lease_page_has_a_real_example_and_faq(): void
     {
         $this->get(route('financial-lease'))->assertOk()
             ->assertSeeText('Leasebedrag € 20.000')
-            ->assertSeeText('€ 345 p/m')
+            ->assertSeeText('€ 351 p/m')
             ->assertSee('Wat is een slottermijn?')
             ->assertSee('excl. btw')
-            ->assertSee('10,5% rente');
+            ->assertSeeText('10,99% rente');
     }
 
     /** Kop noemt het product en voor wie; actie al in de kop, niet pas halverwege. */

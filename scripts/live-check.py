@@ -95,15 +95,15 @@ with sync_playwright() as p:
 
         # Rekenhulp: zelfde bedrag als de autokaarten (Car::monthlyFrom), en beide schuiven doen mee.
         monthly = lambda: page.inner_text("#rekenen [aria-live]").replace("\xa0", " ")
-        expect(monthly() == "€ 345 p/m", name, f"rekenhulp start verkeerd: {monthly()}")
-        page.locator("#lease-amount").fill("39500")
-        page.locator("#lease-down").fill("19500")
+        expect(monthly() == "€ 351 p/m", name, f"rekenhulp start verkeerd: {monthly()}")
+        # Voorbeeld van de leasepartner: prijs 20.000, 10.000 aanbetaling, slottermijn 3.000 (15% van de prijs).
+        page.locator("#lease-down").fill("10000")
         page.wait_for_timeout(100)
-        expect(monthly() == "€ 345 p/m", name, f"aanbetaling telt niet mee: {monthly()}")
+        expect(monthly() == "€ 161 p/m", name, f"aanbetaling telt niet mee: {monthly()}")
         page.wait_for_timeout(700)  # WebKit scrolt nog zacht door; dan mist de klik zijn doel
         page.click("#rekenen label:has-text('36')")
         page.wait_for_timeout(100)
-        expect(monthly() == "€ 579 p/m", name, f"looptijd telt niet mee: {monthly()}")
+        expect(monthly() == "€ 257 p/m", name, f"looptijd telt niet mee: {monthly()}")
 
         # Kenteken op /diensten: komt in het bericht te staan en nooit in het webadres.
         page.goto(BASE + "/diensten", wait_until="networkidle")

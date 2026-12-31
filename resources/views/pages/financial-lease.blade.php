@@ -1,10 +1,14 @@
 @php
     $lease = config('brand.finance.lease');
     $proposal = route('contact', ['onderwerp' => 'financiering']) . '#contact';
-    $example = new \App\Models\Car(['price' => 20000]);
-    $rate = str_replace('.', ',', (string) $lease['rate']);
+    // ?prijs= komt van een autopagina: de rekenhulp begint dan met die auto.
+    $maxAmount = max(100000, (int) ceil(max([0, ...$prices]) / 500) * 500);
+    $asked = request()->query('prijs');
+    $amount = is_string($asked) && ctype_digit($asked) ? min(max((int) $asked, $lease['min_price']), $maxAmount) : 20000;
+    $example = new \App\Models\Car(['price' => $amount]);
+    $rate = str_replace('.', ',', (string) $example->leaseRate());
     $euro = fn ($n) => '€ ' . number_format($n, 0, ',', '.');
-    $total = $example->monthlyFrom() * $lease['months'] + $lease['closing'];
+    $total = $example->monthlyFrom() * $lease['months'] + $example->leaseClosing();
 @endphp
 
 <x-layouts.public title="Financial Lease"
@@ -24,7 +28,7 @@
          Zelfde rekenregels als de calculator van de leasepartner (Car::monthlyFrom). De HTML bevat al
          een kloppend voorbeeld; zonder JavaScript blijft dat gewoon staan. --}}
     <section id="rekenen" class="band-light scroll-mt-16"
-             x-data="leaseCalculator({ rate: {{ $lease['rate'] }}, closing: {{ $lease['closing'] }}, months: {{ $lease['months'] }}, prices: @js($prices) })">
+             x-data="leaseCalculator({ amount: {{ $amount }}, rates: {{ json_encode(array_map(null, array_keys($lease['rates']), $lease['rates'])) }}, closingPct: {{ $lease['closing_pct'] }}, months: {{ $lease['months'] }}, prices: @js($prices) })">
         <div class="container-x grid gap-12 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
             <div class="lg:col-span-7">
                 <h2 class="h-section">Bereken je maandbedrag</h2>
@@ -33,9 +37,9 @@
                     <div>
                         <div class="flex items-baseline justify-between gap-4">
                             <label for="lease-amount" class="font-medium">Prijs van de auto, excl. btw</label>
-                            <output for="lease-amount" class="font-display text-xl font-bold tabular" x-text="euro(amount)">€ 20.000</output>
+                            <output for="lease-amount" class="font-display text-xl font-bold tabular" x-text="euro(amount)">{{ $euro($amount) }}</output>
                         </div>
-                        <input id="lease-amount" type="range" min="{{ $lease['min_price'] }}" max="100000" step="500" value="20000" x-model.number="amount" :aria-valuetext="euro(amount)" class="slider mt-1">
+                        <input id="lease-amount" type="range" min="{{ $lease['min_price'] }}" max="{{ $maxAmount }}" step="500" value="{{ $amount }}" x-model.number="amount" :aria-valuetext="euro(amount)" class="slider mt-1">
                     </div>
                     <div>
                         <div class="flex items-baseline justify-between gap-4">
@@ -60,11 +64,11 @@
 
             <div class="lg:col-span-5">
                 <div class="rounded-[4px] bg-ink p-6 text-cream sm:p-8">
-                    <p class="text-sm text-cream/70">Leasebedrag <span x-text="euro(financed)">€ 20.000</span></p>
+                    <p class="text-sm text-cream/70">Leasebedrag <span x-text="euro(financed)">{{ $euro($amount) }}</span></p>
                     <p class="mt-2 font-display text-5xl font-bold tracking-tight text-white tabular sm:text-6xl" aria-live="polite"><span x-text="euro(monthly)">{{ $euro($example->monthlyFrom()) }}</span> <span class="text-2xl font-semibold text-cream/70">p/m</span></p>
                     <dl class="mt-6 space-y-2.5 border-t border-hairline pt-5 text-sm">
-                        <div class="flex justify-between gap-4"><dt class="text-cream/70">Slottermijn aan het einde</dt><dd class="tabular">{{ $euro($lease['closing']) }}</dd></div>
-                        <div class="flex justify-between gap-4"><dt class="text-cream/70">Rente per jaar</dt><dd class="tabular">ca. {{ $rate }}%</dd></div>
+                        <div class="flex justify-between gap-4"><dt class="text-cream/70">Slottermijn aan het einde</dt><dd class="tabular" x-text="euro(closing)">{{ $euro($example->leaseClosing()) }}</dd></div>
+                        <div class="flex justify-between gap-4"><dt class="text-cream/70">Rente per jaar</dt><dd class="tabular">ca. <span x-text="percent(rate)">{{ $rate }}%</span></dd></div>
                         <div class="flex justify-between gap-4"><dt class="text-cream/70">Totaal betaald na <span x-text="months">{{ $lease['months'] }}</span> maanden</dt><dd class="tabular" x-text="euro(total)">{{ $euro($total) }}</dd></div>
                     </dl>
                     <a href="{{ $proposal }}" class="btn btn-primary mt-7 min-h-12 w-full">Vraag een voorstel aan <x-icon name="arrow-right" class="h-4 w-4" /></a>
@@ -72,8 +76,8 @@
                         <span x-text="inStock ? `Bekijk ${inStock} auto's tot ${euro(amount)}` : 'Bekijk het aanbod'">Bekijk het aanbod</span>
                     </a>
                     <p class="mt-5 text-xs leading-relaxed text-cream/60">
-                        Rekenvoorbeeld bij {{ $rate }}% rente, bedragen excl. btw. Indicatie volgens de rekenregels van onze leasepartner
-                        <a href="{{ $example->leaseCalculatorUrl() }}" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white">FinancialLease.nl</a>; je persoonlijke voorstel kan afwijken.
+                        Rekenvoorbeeld bij <span x-text="percent(rate)">{{ $rate }}%</span> rente, bedragen excl. btw. Indicatie volgens de rekenregels van onze leasepartner
+                        <a href="https://www.financiallease.nl/dealer/calculator?calculator_id={{ $lease['calculator_id'] }}" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-white">FinancialLease.nl</a>; je persoonlijke voorstel kan afwijken.
                     </p>
                 </div>
             </div>

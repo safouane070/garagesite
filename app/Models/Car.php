@@ -320,11 +320,23 @@ class Car extends Model
         }
 
         $n = $c['months'];
-        $r = $c['rate'] / 100 / 12;
-        $financed = $this->leaseAmount(); // geen aanbetaling, net als de calculator van de leasepartner
-        $closingPv = $c['closing'] / (1 + $r) ** $n;
+        $r = $this->leaseRate() / 100 / 12;
+        $closingPv = $this->leaseClosing() / (1 + $r) ** $n;
 
-        return (int) round(($financed - $closingPv) * $r / (1 - (1 + $r) ** -$n));
+        // Naar boven afronden, net als de leasepartner; round() vangt 351,0000001 op.
+        return (int) ceil(round(($this->leaseAmount() - $closingPv) * $r / (1 - (1 + $r) ** -$n), 2));
+    }
+
+    /** Jaarrente in % voor het leasebedrag van deze auto. */
+    public function leaseRate(): float
+    {
+        return collect(config('brand.finance.lease.rates'))->last(fn (float $rate, int $from) => $this->leaseAmount() >= $from);
+    }
+
+    /** Slottermijn in euro: vast percentage van de prijs. */
+    public function leaseClosing(): float
+    {
+        return $this->leaseAmount() * config('brand.finance.lease.closing_pct') / 100;
     }
 
     /**
@@ -336,21 +348,6 @@ class Car extends Model
         $price = (float) $this->price;
 
         return (int) round($this->isVatDeductible() ? $price / 1.21 : $price);
-    }
-
-    /** Link naar de calculator van de leasepartner, al ingevuld voor deze auto. */
-    public function leaseCalculatorUrl(): string
-    {
-        $c = config('brand.finance.lease');
-
-        return 'https://www.financiallease.nl/dealer/calculator?'.http_build_query([
-            'calculator_id' => $c['calculator_id'],
-            'voertuig' => 'p',
-            'aanschafwaarde' => $this->leaseAmount(),
-            'leasePrice' => $this->leaseAmount(),
-            'runTime' => $c['months'],
-            'closingPrice' => $c['closing'],
-        ]);
     }
 
     /** BTW-auto (btw aftrekbaar voor ondernemers): gezet door de beheerder of de sync. */
