@@ -385,7 +385,7 @@ class SyncCars extends Command implements Isolatable
             $tmp = tempnam(sys_get_temp_dir(), 'dealer');
             file_put_contents($tmp, $binary);
             try {
-                $paths[] = ImageOptimizer::store(new UploadedFile($tmp, basename(parse_url($url, PHP_URL_PATH)), null, null, true), $dir);
+                $paths[] = ImageOptimizer::store(new UploadedFile($tmp, basename(parse_url($url, PHP_URL_PATH)), null, null, true), $dir, DealerSite::cropBanner(...));
             } finally {
                 @unlink($tmp);
                 // De HTTP-client houdt elk antwoord (±1 MB foto) vast in kringverwijzingen;

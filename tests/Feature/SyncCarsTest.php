@@ -21,6 +21,8 @@ class SyncCarsTest extends TestCase
 
     private bool $photosFail = false;
 
+    private bool $photosHaveBanner = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -88,6 +90,11 @@ class SyncCarsTest extends TestCase
     private function jpeg(): string
     {
         $img = imagecreatetruecolor(400, 300);
+        if ($this->photosHaveBanner) { // de strook en het groene ballonnetje met witte driehoek, zoals de dealer ze plakt
+            imagefilledrectangle($img, 0, 264, 400, 300, imagecolorallocate($img, 225, 225, 225));
+            imagefilledellipse($img, 296, 264, 34, 46, imagecolorallocate($img, 18, 165, 157));
+            imagefilledpolygon($img, [296, 253, 286, 273, 306, 273], imagecolorallocate($img, 255, 255, 255));
+        }
         ob_start();
         imagejpeg($img);
 
@@ -374,6 +381,24 @@ class SyncCarsTest extends TestCase
         $this->artisan('cars:sync')->assertSuccessful(); // niets veranderd (of fotonummer onbekend): alleen de lijst opgehaald
         Http::assertSentCount($sent + 1);
         $this->assertSame($after->pluck('path')->all(), $car->fresh()->images->pluck('path')->all());
+    }
+
+    /** De balk "Wij zijn geopend" (onderste 20%) hoort niet op onze kaarten; foto's zonder balk blijven heel. */
+    public function test_dealer_banner_is_cut_off_and_clean_photos_stay_whole(): void
+    {
+        $this->photosHaveBanner = true;
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI']);
+        $this->artisan('cars:sync')->assertSuccessful();
+        $car = Car::firstWhere('dealer_slug', 'volkswagen-polo');
+        $this->assertSame([400, 240], [$car->images[0]->width, $car->images[0]->height]);
+        [$width, $height] = getimagesizefromstring(Storage::disk('public')->get($car->images[0]->path));
+        $this->assertSame([400, 240], [$width, $height]);
+
+        // De dealer haalt de balk weer weg: de hele foto komt terug.
+        $this->photosHaveBanner = false;
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'media' => 8, 'modified' => '2026-09-23T09:00:00']);
+        $this->artisan('cars:sync')->assertSuccessful();
+        $this->assertSame([400, 300], [$car->fresh()->images[0]->width, $car->fresh()->images[0]->height]);
     }
 
     /** Auto's van vóór deze controle: bij de eerstvolgende wijziging op de dealersite foto's vernieuwen. */

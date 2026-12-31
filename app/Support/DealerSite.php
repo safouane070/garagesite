@@ -292,6 +292,30 @@ class DealerSite
         return array_slice(array_column($best, 1), 0, self::MAX_PHOTOS);
     }
 
+    /**
+     * Sinds dec 2026 plakt de dealer onder elke hoofdfoto een balk "Wij zijn geopend" met een groen
+     * ballonnetje. Alleen als die er echt op staat gaat de onderste 20% eraf (daar begint het ballonnetje).
+     * Herkend aan zes vaste punten: vier groene in het ballonnetje en twee in de witte driehoek erin.
+     */
+    public static function cropBanner(\GdImage $image): \GdImage
+    {
+        $w = imagesx($image);
+        $h = imagesy($image);
+        $points = [[0.7406, 0.825, 'green'], [0.7125, 0.8625, 'green'], [0.769, 0.8625, 'green'], [0.7375, 0.925, 'green'],
+            [0.73, 0.9, 'white'], [0.75, 0.9, 'white']];
+
+        foreach ($points as [$x, $y, $colour]) {
+            $rgb = imagecolorat($image, (int) ($x * $w), (int) ($y * $h));
+            [$r, $g, $b] = [$rgb >> 16 & 255, $rgb >> 8 & 255, $rgb & 255];
+            $match = $colour === 'white' ? min($r, $g, $b) > 200 : $r < 80 && $g > 120 && $b > 110 && $g < 210 && abs($g - $b) < 40;
+            if (! $match) {
+                return $image;
+            }
+        }
+
+        return imagecrop($image, ['x' => 0, 'y' => 0, 'width' => $w, 'height' => (int) ($h * 0.8)]) ?: $image;
+    }
+
     /** @return array{0:string,1:string,2:?string} [merk, model, uitvoering] */
     public static function splitTitle(string $title, array $knownModels = []): array
     {

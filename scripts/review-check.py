@@ -142,6 +142,11 @@ with sync_playwright() as p:
                 page.get_by_role('button', name='Menu', exact=True).click()
                 expect(page.get_by_role('navigation', name='Mobiele navigatie')).to_be_hidden()
                 record(label + ' menu opens over the page')
+                # WhatsApp zit op een telefoon in de kop; zwevend viel hij over prijs en lease.
+                chat = page.locator('a[aria-label="Chat via WhatsApp"]:visible')
+                expect(chat).to_have_count(1)
+                assert chat.evaluate("e => !!e.closest('header') && e.offsetHeight >= 44"), 'WhatsApp-knop zweeft over de pagina.'
+                record(label + ' WhatsApp in the header')
             record(label + ' header background', header.evaluate('e => getComputedStyle(e).backgroundColor'))
             if width < 640:
                 multiline = page.locator('[data-car] p.line-clamp-2').evaluate_all('''es => es.some(e =>

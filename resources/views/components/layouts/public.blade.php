@@ -3,8 +3,6 @@
     'description' => null,
     'ogImage' => null,
     'whatsappText' => null,
-    // De pagina heeft een eigen vaste actiebalk onderin (mobiel): dan geen zwevende knop.
-    'actionBar' => false,
 ])
 
 @php
@@ -120,13 +118,13 @@
                 @endforeach
             </nav>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 lg:gap-3">
                 <a href="tel:{{ config('brand.contact.phone_href') }}" class="hidden items-center gap-2 text-sm tabular text-cream/70 transition hover:text-brass-300 xl:inline-flex">
                     <x-icon name="phone" class="h-3.5 w-3.5" /> {{ config('brand.contact.phone') }}
                 </a>
 
-                {{-- Op mobiel staat WhatsApp al als zwevende knop (of in de actiebalk). --}}
-                <x-whatsapp-button :text="$whatsappText" class="hidden lg:flex" />
+                {{-- Telefoon: groter tikvlak, en de enige plek; zwevend viel hij over prijzen heen. --}}
+                <x-whatsapp-button :text="$whatsappText" class="max-lg:h-11 max-lg:w-11" />
 
                 @auth
                     <a href="{{ route('admin.dashboard') }}" class="btn btn-outline hidden sm:inline-flex">Beheer</a>
@@ -214,8 +212,7 @@
             </div>
         </div>
         <div class="border-t border-hairline">
-            {{-- pb-24 op mobiel: ruimte onder de zwevende WhatsApp-knop, die anders over "Beheer" viel. --}}
-            <div class="container-x flex flex-col items-center justify-between gap-3 pb-24 pt-5 text-center text-xs text-cream/55 sm:flex-row sm:py-5 sm:text-left">
+            <div class="container-x flex flex-col items-center justify-between gap-3 py-5 text-center text-xs text-cream/55 sm:flex-row sm:text-left">
                 <span>&copy; {{ date('Y') }} {{ config('brand.company.legal_name') ?: config('app.name') }} · Alle rechten voorbehouden{{ config('brand.company.kvk') ? ' · KvK ' . config('brand.company.kvk') : '' }}{{ config('brand.company.vat') ? ' · btw ' . config('brand.company.vat') : '' }}</span>
                 <span class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
                     <a href="{{ route('voorwaarden') }}" class="-my-3.5 py-3.5 transition hover:text-brass-300">Algemene voorwaarden</a>
@@ -225,8 +222,8 @@
             </div>
         </div>
 
-        {{-- Zwevende WhatsApp-knop, site-breed; in de footer zodat schermlezers hem bij de contactgegevens vinden. --}}
-        <x-whatsapp-button floating :text="$whatsappText" @class(['max-lg:hidden' => $actionBar]) />
+        {{-- Zwevende WhatsApp-knop op grote schermen; in de footer zodat schermlezers hem bij de contactgegevens vinden. --}}
+        <x-whatsapp-button floating :text="$whatsappText" class="max-lg:hidden" />
     </footer>
 
     {{-- De volgende pagina staat al klaar zodra iemand een link aanwijst: doorklikken is dan direct.
