@@ -33,6 +33,13 @@ class LaunchTest extends TestCase
         $this->assertStringNotContainsString('RewriteRule ^ %1 [L,R=301]', file_get_contents(public_path('.htaccess')));
     }
 
+    /** Zonder de Apache-module "headers" slaat .htaccess de browsercache stil over (zo stond de demo maanden). */
+    public function test_demo_container_can_send_the_browser_cache_headers(): void
+    {
+        $this->assertStringContainsString('mod_headers.c', file_get_contents(public_path('.htaccess')));
+        $this->assertMatchesRegularExpression('/a2enmod [^\n]*\bheaders\b/', file_get_contents(base_path('Dockerfile')));
+    }
+
     /** De juridische teksten staan op deze site zelf, niet op de WordPress-site die verdwijnt. */
     public function test_legal_pages_link_to_local_pdfs_that_exist(): void
     {

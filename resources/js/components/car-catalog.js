@@ -16,6 +16,7 @@ export default (config) => {
     let order = []; // volgorde waarin de kaarten nu in de pagina staan
     let frame = null;
     let urlTimer = null;
+    let drag = null; // de vinger die de filterlade naar beneden trekt
 
     return {
         bounds: { priceMin: config.priceMin, priceMax: config.priceMax, yearMin: config.yearMin, yearMax: config.yearMax },
@@ -47,6 +48,7 @@ export default (config) => {
             this.drawerReady = true;
             this.$nextTick(() => {
                 if (!this.$refs.drawer.open) this.$refs.drawer.showModal();
+                void this.$refs.sheet.offsetWidth; // eerst onder de rand tekenen, dan pas openschuiven
                 document.documentElement.classList.add('overflow-hidden');
                 this.drawerOpen = true;
             });
@@ -56,6 +58,38 @@ export default (config) => {
             document.documentElement.classList.remove('overflow-hidden');
             // Pas sluiten als hij uit beeld is geschoven (200 ms); intussen weer geopend? Dan niet.
             setTimeout(() => { if (!this.drawerOpen) this.$refs.drawer.close(); }, 200);
+        },
+
+        // Dichtvegen, zoals in apps. Niet op een schuifregelaar, en in de lijst alleen als die bovenaan staat
+        // (anders scrol je gewoon terug omhoog).
+        dragStart(e) {
+            if (drag?.active) return; // een tweede vinger verandert niets
+            const body = this.$refs.drawerBody;
+            const blocked = e.touches.length > 1 || e.target.closest('input[type=range]') || (body.contains(e.target) && body.scrollTop > 0);
+            drag = blocked ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, start: performance.now(), dy: 0, active: false };
+        },
+        dragMove(e) {
+            if (!drag) return;
+            const dx = e.touches[0].clientX - drag.x;
+            const dy = e.touches[0].clientY - drag.y;
+            if (!drag.active) {
+                if (Math.hypot(dx, dy) < 6) return; // een trillende tik blijft een tik
+                if (!e.cancelable || dy < Math.abs(dx)) { drag = null; return; }
+                drag.active = true;
+            }
+            e.preventDefault();
+            drag.dy = Math.max(dy, 0);
+            this.$refs.sheet.style.transition = 'none';
+            this.$refs.sheet.style.transform = `translateY(${drag.dy}px)`;
+        },
+        // Ver genoeg of vlot genoeg: dicht. Anders veert hij terug, vanaf waar je vinger losliet.
+        dragEnd(cancelled = false) {
+            if (!drag?.active) { drag = null; return; }
+            const { dy, start } = drag;
+            drag = null;
+            this.$refs.sheet.style.transition = '';
+            this.$refs.sheet.style.transform = '';
+            if (!cancelled && (dy > 100 || (dy > 30 && dy / (performance.now() - start) > 0.11))) this.closeDrawer();
         },
 
         init() {
@@ -75,7 +109,7 @@ export default (config) => {
             }));
             order = cards;
             this.hydrateFromUrl();
-            this.render(false); // eerste weergave zonder animatie: de kaarten staan er al
+            this.render();
         },
 
         // Leest de filters uit de URL zodat een gedeelde/bookmarked link
@@ -145,7 +179,7 @@ export default (config) => {
             frame = requestAnimationFrame(() => this.render());
         },
 
-        render(animate = true) {
+        render() {
             visible = cards.filter((c) => this.matches(c));
 
             visible.sort((a, b) => {
@@ -162,10 +196,9 @@ export default (config) => {
             this.limit = config.perPage; // nieuwe filter/sortering begint weer bij de eerste pagina
 
             // Verbergen via inline display (wint van de flex-class op de kaart).
-            cards.forEach((c) => { c.el.style.display = 'none'; c.el.classList.remove('cf-in'); });
+            cards.forEach((c) => { c.el.style.display = 'none'; });
             this.reorder();
-            if (animate) void grid.offsetWidth; // reflow -> herstart animatie
-            visible.slice(0, this.limit).forEach((c, i) => this.reveal(c, i, animate));
+            visible.slice(0, this.limit).forEach((c) => { c.el.style.display = ''; });
 
             // Safari staat maar 100 URL-wijzigingen per 30 s toe: wacht tot het slepen stopt.
             clearTimeout(urlTimer);
@@ -180,15 +213,8 @@ export default (config) => {
             grid.append(...visible.map((c) => c.el));
         },
 
-        reveal(c, i, animate = true) {
-            c.el.style.display = '';
-            if (!animate) return;
-            c.el.style.animationDelay = Math.min(i * 20, 120) + 'ms';
-            c.el.classList.add('cf-in');
-        },
-
         showMore() {
-            visible.slice(this.limit, this.limit + config.perPage).forEach((c, i) => this.reveal(c, i));
+            visible.slice(this.limit, this.limit + config.perPage).forEach((c) => { c.el.style.display = ''; });
             this.limit += config.perPage;
         },
 

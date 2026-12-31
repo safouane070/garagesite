@@ -77,6 +77,16 @@ class StockCacheTest extends TestCase
         $this->get(route('contact'))->assertOk()->assertDontSee('Aangepaste openingstijden');
     }
 
+    /** Google leest dezelfde tijden als de bezoeker: aanpassen in config/brand.php is genoeg. */
+    public function test_search_engines_get_the_opening_hours_from_the_config(): void
+    {
+        $this->get(route('home'))->assertOk()
+            ->assertSee('"openingHours":["Mo,Tu,We,Th,Fr 09:00-18:00","Sa 09:00-18:00"]', false);
+
+        config(['brand.opening_hours.days' => [['label' => 'Zondag', 'value' => '10:00 – 14:00', 'weekdays' => [7], 'hours' => ['10:00', '14:00']]]]);
+        $this->get(route('home'))->assertOk()->assertSee('"openingHours":["Su 10:00-14:00"]', false);
+    }
+
     /** Nooit een merk aanbieden dat naar een lege lijst leidt (dat deed de knop "Škoda"). */
     public function test_volkswagen_page_only_links_brands_that_are_in_stock(): void
     {

@@ -1,5 +1,11 @@
 @php
     $images = $car->images;
+    $photos = $images->map(fn ($p) => [
+        'src' => $p->url(), 'srcset' => $p->srcset(), 'xs' => $p->xsUrl(),
+        'ratio' => $p->width ? round($p->width / $p->height, 4) : 1.3333,
+    ])->values();
+    // 67vw: ±2x scherpte is op een 3x-telefoon genoeg; anders kiest hij toch de 2000 px-foto.
+    $photoSizes = '(min-width: 1024px) 58vw, 67vw';
     // Specificaties per groep (Algemeen, Motor, Prestaties, Afmetingen, Historie), al opgemaakt.
     $specSections = $car->specSections();
 
@@ -66,24 +72,35 @@
         {{-- ═══ Galerij ═══ --}}
         {{-- min-w-0: anders rekt de fotostrook (tientallen miniaturen) de gridkolom op mobiel op. --}}
         <div class="min-w-0 lg:col-span-7"
-             x-data="gallery({ images: @js($images->map->url()->values()), srcsets: @js($images->map->srcset()->values()) })">
+             x-data="gallery({ photos: @js($photos) })">
             {{-- 4:3 zoals de foto's zelf: 16:10 sneed het logo op de deur doormidden. --}}
             <div class="relative aspect-[4/3] overflow-hidden rounded-[4px] border border-hairline bg-graphite-800 focus:outline-none focus-visible:ring-2"
                  tabindex="0" role="group" aria-roledescription="carrousel" aria-label="Fotogalerij (pijltjestoetsen of vegen)"
-                 @keydown.arrow-left.prevent="prev()" @keydown.arrow-right.prevent="next()"
-                 @touchstart.passive="touchStart($event)" @touchend.passive="touchEnd($event)">
+                 @keydown.arrow-left.prevent="prev()" @keydown.arrow-right.prevent="next()">
                 @if ($images->isNotEmpty())
-                    {{-- Eerste foto staat al in de HTML: zichtbaar zonder JS en direct
-                         vindbaar voor de browser (snellere eerste weergave). --}}
-                    {{-- srcset: een telefoon laadt de 1024 px-versie i.p.v. de 2000 px-foto. --}}
-                    <img src="{{ $images->first()->url() }}" alt="{{ $car->title() }} · foto 1"
-                         @if ($images->first()->srcset()) srcset="{{ $images->first()->srcset() }}" @endif
-                         {{-- 67vw: ±2x scherpte is op een 3x-telefoon genoeg; anders kiest hij toch de 2000 px-foto. --}}
-                         sizes="(min-width: 1024px) 58vw, 67vw"
-                         :src="current" :srcset="srcsets[i] || ''" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (i + 1)"
-                         onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
-                         fetchpriority="high" decoding="async" @click="open()"
-                         class="photo-fx h-full w-full cursor-zoom-in object-cover">
+                    <div x-ref="track" tabindex="-1" class="photo-track h-full" :class="zoomed && '!overflow-x-hidden'"
+                         @scroll.passive="scrolled($el, false)">
+                        {{-- Eerste foto staat al in de HTML: zichtbaar zonder JS en direct
+                             vindbaar voor de browser (snellere eerste weergave). --}}
+                        <div class="relative" :aria-hidden="i !== 0">
+                            <img src="{{ $images->first()->url() }}" alt="{{ $car->title() }} · foto 1"
+                                 @if ($images->first()->srcset()) srcset="{{ $images->first()->srcset() }}" @endif
+                                 sizes="{{ $photoSizes }}"
+                                 onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
+                                 fetchpriority="high" decoding="async" @click="open()"
+                                 class="photo-fx h-full w-full cursor-zoom-in object-cover">
+                        </div>
+                        {{-- De rest laadt pas als hij bijna aan de beurt is (gallery.js: ready). --}}
+                        <template x-for="n in photos.length - 1" :key="n">
+                            <div class="relative" :aria-hidden="i !== n">
+                                <img x-show="ready[n]" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (n + 1)"
+                                     sizes="{{ $photoSizes }}" :srcset="ready[n] && photos[n].srcset" :src="ready[n] && photos[n].src"
+                                     onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
+                                     decoding="async" :style="placeholder(n)" @click="open()"
+                                     class="photo-fx h-full w-full cursor-zoom-in bg-cover bg-center object-cover">
+                            </div>
+                        </template>
+                    </div>
                     <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-scrim/30 to-transparent"></div>
 
                     {{-- Schermvullend bekijken (ook met toetsenbord) --}}
@@ -95,12 +112,12 @@
                     @if ($images->count() > 1)
                     {{-- Teller: linksonder, rechtsboven staan op elke foto de BOVAG- en RDW-borden. --}}
                     <div class="absolute bottom-4 left-4 rounded-[3px] bg-scrim/70 px-2.5 py-1 text-xs text-onscrim/80 tabular backdrop-blur-md">
-                        <span x-text="i + 1">1</span> / <span x-text="images.length">{{ $images->count() }}</span>
+                        <span x-text="i + 1">1</span> / <span>{{ $images->count() }}</span>
                     </div>
                     @endif
 
                     {{-- Navigatie --}}
-                    <template x-if="images.length > 1">
+                    <template x-if="photos.length > 1">
                         <div>
                             <button @click="prev()" type="button" aria-label="Vorige foto"
                                     class="group absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-hairline bg-scrim/60 text-onscrim backdrop-blur-md transition hover:border-brass-500/60 hover:bg-scrim/80 active:scale-95">
@@ -126,27 +143,38 @@
                          aria-label="Foto's van {{ $car->title() }}"
                          class="gallery-lightbox fixed inset-0 m-0 h-full max-h-none w-full max-w-none flex-col border-0 bg-black p-0 text-white"
                          @cancel.prevent="close()"
-                         @keydown.arrow-left.window="full && prev()" @keydown.arrow-right.window="full && next()"
-                         @touchstart.passive="touchStart($event)" @touchend.passive="touchEnd($event)">
+                         @keydown.arrow-left.window="full && prev()" @keydown.arrow-right.window="full && next()">
                         <div class="flex items-center justify-between gap-3 px-4 py-3 text-sm text-white/75">
-                            <span class="min-w-0 truncate tabular"><span x-text="i + 1"></span> / <span x-text="images.length"></span> · {{ $car->title() }}</span>
+                            <span class="min-w-0 truncate tabular"><span x-text="i + 1"></span> / {{ $images->count() }} · {{ $car->title() }}</span>
                             <button type="button" x-ref="closeFull" @click="close()" aria-label="Sluiten"
                                     class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white transition hover:bg-white/10">
                                 <x-icon name="x" class="h-6 w-6" />
                             </button>
                         </div>
-                        <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6" @click.self="close()">
-                            {{-- Pas laden bij openen: anders haalt elke bezoeker de 2000 px-foto dubbel op. --}}
-                            <img :src="full && current" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (i + 1)"
-                                 class="max-h-full max-w-full select-none object-contain">
-                            <template x-if="images.length > 1">
+                        <div class="relative min-h-0 flex-1 pb-6">
+                            <div x-ref="fullTrack" tabindex="-1" class="photo-track h-full" :class="zoomed && '!overflow-x-hidden'"
+                                 @scroll.passive="scrolled($el, true)">
+                                <template x-for="(photo, n) in photos" :key="n">
+                                    {{-- cqh: de foto zo groot als het scherm toelaat, meteen op zijn eindmaat. --}}
+                                    <div class="relative flex items-center justify-center px-2 [container-type:size]" :aria-hidden="i !== n" @click.self="close()">
+                                        {{-- Pas laden bij openen. sizes: eerst de maat die de galerij al ophaalde, daarna de volle foto. --}}
+                                        <img x-show="ready[n]" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (n + 1)"
+                                             :sizes="sharp[n] ? '200vw' : '{{ $photoSizes }}'" :srcset="full && ready[n] && photo.srcset" :src="full && ready[n] && photo.src"
+                                             onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
+                                             @load="loaded[n] = true; sharpen()" decoding="async"
+                                             :style="{ ...placeholder(n), aspectRatio: photo.ratio, width: `min(100%, 100cqh * ${photo.ratio})` }"
+                                             class="select-none bg-cover bg-center object-contain">
+                                    </div>
+                                </template>
+                            </div>
+                            <template x-if="photos.length > 1">
                                 <div>
                                     <button type="button" @click="prev()" aria-label="Vorige foto"
-                                            class="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95">
+                                            class="absolute left-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/70 active:scale-95">
                                         <x-icon name="chevron-left" class="h-6 w-6" />
                                     </button>
                                     <button type="button" @click="next()" aria-label="Volgende foto"
-                                            class="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:scale-95">
+                                            class="absolute right-3 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white transition hover:bg-black/70 active:scale-95">
                                         <x-icon name="chevron-right" class="h-6 w-6" />
                                     </button>
                                 </div>

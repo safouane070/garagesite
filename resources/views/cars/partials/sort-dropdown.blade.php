@@ -1,7 +1,7 @@
 {{-- Custom sorteer-dropdown in de huisstijl (vervangt de native <select>).
      Werkt binnen de Alpine-scope van carCatalog(): sort, sortOptions,
      sortLabel(), apply(). --}}
-<div class="relative" x-data="{ sortOpen: false }" @click.outside="sortOpen=false" @keydown.escape.window="sortOpen=false">
+<div class="relative" x-data="{ sortOpen: false }" @pointerdown.outside="sortOpen=false" @keydown.escape.window="sortOpen=false">
     <button type="button" @click="sortOpen=!sortOpen" :aria-expanded="sortOpen" data-sort
             class="flex w-full items-center justify-between gap-2 rounded-[3px] border border-hairline bg-paper px-3 py-2.5 text-sm text-cream transition hover:border-brass-500/50 focus-visible:ring-2">
         <span class="flex min-w-0 items-center gap-2">

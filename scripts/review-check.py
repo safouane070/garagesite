@@ -53,6 +53,13 @@ with sync_playwright() as p:
             record(label + ' CUPRA link and selected brand', expected)
             page.screenshot(path=str(OUT / f'{label}-catalogue.png'))
 
+            if width >= 1024:
+                page.goto(BASE + '/aanbod', wait_until='networkidle')
+                page.evaluate('scrollTo(0, 800)')
+                page.get_by_label('Laatste bouwjaar').scroll_into_view_if_needed()
+                box = page.get_by_label('Laatste bouwjaar').bounding_box()
+                assert box['y'] + box['height'] <= height and page.evaluate('scrollY') == 800, 'Bouwjaar is niet bereikbaar in de filterbalk.'
+                record(label + ' all filters reachable')
             if width < 1024:
                 page.goto(BASE + '/aanbod', wait_until='networkidle')
                 expected = page.locator('[data-car][data-brand="Porsche"]').count()
@@ -69,6 +76,9 @@ with sync_playwright() as p:
                 record(label + ' filters applied with reachable button', expected)
                 page.get_by_role('button', name=re.compile(r'^Filters(?: \d+)?$')).click()
                 expect(search).to_be_visible()
+                page.wait_for_timeout(400)
+                sheet = page.get_by_role('dialog', name='Filters').locator('> div').last.bounding_box()
+                assert abs(sheet['y'] + sheet['height'] - height) < 2, 'De filterlade staat niet onderaan het scherm.'
                 page.screenshot(path=str(OUT / f'{label}-filters.png'))
                 page.get_by_role('button', name='Filters sluiten', exact=True).click()
                 expect(search).to_be_hidden()
@@ -89,7 +99,7 @@ with sync_playwright() as p:
                 assert page.evaluate('''() => document.activeElement === document.body ||
                     !!document.activeElement.closest('dialog[open]')'''), 'Focus ontsnapt naar een achtergrondknop.'
             page.keyboard.press('ArrowRight')
-            expect(dialog.locator('img')).to_have_attribute('alt', re.compile(r'foto 2$'))
+            expect(dialog.get_by_role('img')).to_have_attribute('alt', re.compile(r'foto 2$'))
             page.keyboard.press('Escape')
             expect(dialog).to_be_hidden()
             expect(trigger).to_be_focused()
@@ -99,12 +109,35 @@ with sync_playwright() as p:
             expect(dialog).to_be_hidden()
             expect(trigger).to_be_focused()
             record(label + ' native gallery, keyboard, Escape and focus return')
+            # Buurfoto's staan klaar: de volgende foto is er meteen, en vergroten toont geen zwart scherm.
+            page.wait_for_load_state('networkidle')
+            visible = '''sel => { const t = document.querySelector(sel).getBoundingClientRect();
+                const img = [...document.querySelectorAll(sel + ' img')].find(e => { const r = e.getBoundingClientRect();
+                    return r.width && r.x + r.width / 2 > t.x && r.x + r.width / 2 < t.right });
+                return { alt: img?.alt.replace(/.*foto /, ''), shown: !!img?.complete && img.naturalWidth > 0 } }'''
+            page.locator('[aria-roledescription=carrousel]').get_by_role('button', name='Volgende foto').click()
+            page.wait_for_timeout(60)
+            assert page.evaluate(visible, '.photo-track') == {'alt': '3', 'shown': True}, 'Volgende foto staat er niet meteen.'
+            trigger.click()
+            page.wait_for_timeout(150)
+            assert page.evaluate(visible, 'dialog .photo-track') == {'alt': '3', 'shown': True}, 'Vergroten toont niet meteen dezelfde foto.'
+            page.keyboard.press('Escape')
+            record(label + ' next photo ready before the click')
             page.screenshot(path=str(OUT / f'{label}-detail.png'))
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
 
             page.goto(BASE + '/', wait_until='networkidle')
             page.screenshot(path=str(OUT / f'{label}-home.png'))
             header = page.locator('header')
+            if width < 1024:
+                top = "document.querySelector('main').getBoundingClientRect().top"
+                before = page.evaluate(top)
+                page.get_by_role('button', name='Menu', exact=True).click()
+                expect(page.get_by_role('navigation', name='Mobiele navigatie')).to_be_visible()
+                assert page.evaluate(top) == before, 'Het menu duwt de pagina omlaag.'
+                page.get_by_role('button', name='Menu', exact=True).click()
+                expect(page.get_by_role('navigation', name='Mobiele navigatie')).to_be_hidden()
+                record(label + ' menu opens over the page')
             record(label + ' header background', header.evaluate('e => getComputedStyle(e).backgroundColor'))
             if width < 640:
                 multiline = page.locator('[data-car] p.line-clamp-2').evaluate_all('''es => es.some(e =>

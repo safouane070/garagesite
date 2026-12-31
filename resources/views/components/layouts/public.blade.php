@@ -40,7 +40,7 @@
             'addressLocality' => config('brand.contact.city'),
             'addressCountry' => 'NL',
         ],
-        'openingHours' => 'Mo-Sa 09:00-18:00',
+        'openingHours' => \App\Support\OpeningHours::schema(),
         'aggregateRating' => [
             '@type' => 'AggregateRating',
             'ratingValue' => (string) \App\Support\Reviews::summary()['rating'],
@@ -82,6 +82,9 @@
     </script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- Zachte overgang tussen pagina's (Chrome, Edge, Safari 18.2+; elders gewoon direct). Hier en niet in
+         app.css: komt dat bestand uit de cache, dan slaat Chrome deze regel over. Duur: zie app.css. --}}
+    <style>@view-transition { navigation: auto; }</style>
     @if (config('brand.analytics.plausible_domain'))
         {{-- Cookieloze bezoekersstatistiek (geen toestemming nodig, geen persoonsgegevens). --}}
         <script defer data-domain="{{ config('brand.analytics.plausible_domain') }}" src="{{ config('brand.analytics.plausible_script') }}"></script>
@@ -94,19 +97,8 @@
         Naar hoofdinhoud
     </a>
 
-    <header x-data="{ open: false, scrolled: false }" @keydown.escape.window="open = false"
-            x-init="
-                const onScroll = () => scrolled = window.scrollY > 8;
-                onScroll();
-                let ticking = false;
-                window.addEventListener('scroll', () => {
-                    if (ticking) return;
-                    ticking = true;
-                    requestAnimationFrame(() => { onScroll(); ticking = false; });
-                }, { passive: true });
-            "
-            class="sticky top-0 z-40 transition-colors duration-200"
-            :class="scrolled ? 'bg-ink/95 backdrop-blur-lg border-b border-hairline' : 'bg-ink/90 border-b border-hairline'">
+    <header x-data="{ open: false }" @keydown.escape.window="open = false" @pointerdown.outside="open = false"
+            class="sticky top-0 z-40 border-b border-hairline bg-ink">
         <div class="container-x flex h-[4.5rem] items-center justify-between gap-6">
             <a href="{{ route('home') }}" class="-my-2 rounded py-2" aria-label="{{ config('app.name') }} home">{{-- py: 46px tikvlak, zelfde plek --}}
                 <x-brand-mark />
@@ -151,7 +143,11 @@
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 -translate-y-2"
              x-transition:enter-end="opacity-100 translate-y-0"
-             class="border-t border-hairline bg-ink/95 lg:hidden">
+             x-transition:leave="transition ease-out duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-2"
+             {{-- Over de pagina heen: in de gewone stroom duwde het menu alles 400px omlaag. --}}
+             class="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-y border-hairline bg-ink motion-reduce:transform-none lg:hidden">
             <nav class="container-x flex flex-col py-3" aria-label="Mobiele navigatie">
                 @foreach ($pages as $route => $label)
                     <a href="{{ route($route) }}" class="border-b border-hairline py-3 text-sm font-medium text-cream/70">{{ $label }}</a>

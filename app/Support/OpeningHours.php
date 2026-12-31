@@ -56,6 +56,21 @@ class OpeningHours
         return $out;
     }
 
+    /**
+     * De gewone openingstijden voor zoekmachines, bv. "Mo,Tu 09:00-18:00" (schema.org).
+     *
+     * @return list<string>
+     */
+    public static function schema(): array
+    {
+        $codes = [1 => 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+
+        return collect(config('brand.opening_hours.days'))
+            ->filter(fn (array $row) => $row['hours'] !== null)
+            ->map(fn (array $row) => implode(',', array_map(fn (int $day) => $codes[$day], $row['weekdays'])).' '.implode('-', $row['hours']))
+            ->values()->all();
+    }
+
     /** @return array{0: string, 1: string}|null */
     private static function on(CarbonInterface $day): ?array
     {

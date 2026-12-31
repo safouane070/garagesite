@@ -52,7 +52,8 @@
     <div class="container-x grid gap-8 pb-16 pt-8 lg:pb-24 lg:grid-cols-[260px_1fr] lg:gap-10">
         {{-- Sidebar (desktop) --}}
         <aside class="hidden lg:block">
-            <div class="sticky top-[6rem]">
+            {{-- Hoger dan een laptopscherm: eigen schuifbalk, anders zijn prijs en bouwjaar onbereikbaar tot onderaan de pagina. --}}
+            <div class="scroll-thin sticky top-[5.5rem] -ml-2 -mr-4 max-h-[calc(100vh-6.5rem)] overflow-y-auto pb-3 pl-2 pr-4 pt-2">
                 <div class="mb-5 flex items-center justify-between">
                     <span class="flex items-center gap-2 text-sm text-cream/70">
                         <x-icon name="sliders" class="h-4 w-4 text-brass-500" /> Filters
@@ -120,27 +121,24 @@
     {{-- Mobiele filter-drawer (bottom sheet) --}}
     {{-- Pas opbouwen bij de eerste keer openen: scheelt een telefoon een heel tweede filterpaneel bij het laden. --}}
     <template x-if="drawerReady">
+    {{-- overflow-clip, niet hidden: anders schuift de browser het venster op om een veld in de nog dichte lade te tonen. --}}
     <dialog x-ref="drawer" aria-label="Filters" @cancel.prevent="closeDrawer()"
-            class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden border-0 bg-transparent p-0 text-cream backdrop:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
-        <div x-show="drawerOpen" x-transition:enter="transition-opacity ease-out duration-200"
-             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-             x-transition:leave="transition-opacity ease-out duration-150"
-             x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-             class="absolute inset-0 bg-scrim/55 backdrop-blur-sm" @click="closeDrawer()"></div>
+            class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-clip border-0 bg-transparent p-0 text-cream backdrop:bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0">
+        <div :class="drawerOpen ? 'opacity-100 duration-200' : 'opacity-0 duration-150'"
+             class="absolute inset-0 bg-scrim/55 backdrop-blur-sm transition-opacity ease-out" @click="closeDrawer()"></div>
 
-        <div x-show="drawerOpen"
-             x-transition:enter="transition-transform ease-premium duration-300"
-             x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
-             x-transition:leave="transition-transform ease-out duration-200"
-             x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full"
-             class="absolute inset-x-0 bottom-0 flex max-h-[88dvh] min-w-0 flex-col motion-reduce:transition-none overflow-hidden rounded-t-2xl border-t border-hairline bg-graphite-800">
-            <div class="flex shrink-0 items-center justify-between border-b border-hairline px-5 py-4">
+        {{-- Ook met de vinger naar beneden te vegen (dragStart e.v. in car-catalog.js). --}}
+        <div x-ref="sheet" :class="drawerOpen ? 'translate-y-0 duration-300 ease-premium' : 'translate-y-full duration-200 ease-out'"
+             @touchstart.passive="dragStart($event)" @touchmove="dragMove($event)" @touchend="dragEnd()" @touchcancel="dragEnd(true)"
+             class="absolute inset-x-0 bottom-0 flex max-h-[88dvh] min-w-0 flex-col transition-transform motion-reduce:transition-none overflow-hidden rounded-t-2xl border-t border-hairline bg-graphite-800">
+            <div class="relative flex shrink-0 touch-none items-center justify-between border-b border-hairline px-5 py-4">
+                <span class="absolute left-1/2 top-2 h-1 w-9 -translate-x-1/2 rounded-full bg-cream/30" aria-hidden="true"></span>
                 <span class="flex items-center gap-2 text-sm text-cream/80">
                     <x-icon name="sliders" class="h-4 w-4 text-brass-500" /> Filters
                 </span>
                 <button @click="closeDrawer()" type="button" aria-label="Filters sluiten" class="btn btn-ghost -mr-2"><x-icon name="x" class="h-5 w-5" /></button>
             </div>
-            <div class="min-h-0 overflow-y-auto overscroll-contain px-5 py-6">
+            <div x-ref="drawerBody" class="min-h-0 overflow-y-auto overscroll-contain px-5 py-6">
                 @include('cars.partials.filters', ['idp' => 'lade'])
             </div>
             <div class="flex shrink-0 items-center gap-3 border-t border-hairline px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
