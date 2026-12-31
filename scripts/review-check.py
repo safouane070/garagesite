@@ -113,7 +113,8 @@ with sync_playwright() as p:
             expect(trigger).to_be_focused()
             record(label + ' native gallery, keyboard, Escape and focus return')
             # Buurfoto's staan klaar: de volgende foto is er meteen, en vergroten toont geen zwart scherm.
-            page.wait_for_load_state('networkidle')
+            page.wait_for_function('''() => { const next = document.querySelectorAll('.photo-track img')[2];
+                return next.complete && next.naturalWidth > 0 }''', timeout=5000)
             visible = '''sel => { const t = document.querySelector(sel).getBoundingClientRect();
                 const img = [...document.querySelectorAll(sel + ' img')].find(e => { const r = e.getBoundingClientRect();
                     return r.width && r.x + r.width / 2 > t.x && r.x + r.width / 2 < t.right });
