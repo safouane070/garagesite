@@ -152,7 +152,8 @@ class SyncCars extends Command implements Isolatable
                 $pool = $pool->reject(fn (Car $c) => $c->id === $twin->id)->values();
                 $this->line('  '.($this->dry ? 'zou koppelen' : 'gekoppeld').": {$twin->title()} ↔ {$v['title']}");
                 if (! $this->dry) {
-                    $this->applyUpdate($twin->fill(['dealer_slug' => $v['slug']]), $data, Carbon::parse($v['modified']));
+                    // Zijn eigen foto's blijven staan, tenzij de dealer er een ander aantal heeft.
+                    $this->applyUpdate($twin->fill(['dealer_slug' => $v['slug'], 'dealer_media_id' => $v['media'] ?: null]), $data, $v);
                 }
                 $twinned++;
 
@@ -227,8 +228,10 @@ class SyncCars extends Command implements Isolatable
         [$updated, $failed, $read] = [0, 0, 0];
         foreach ($cars as $car) {
             $v = $vehicles[$car->dealer_slug];
-            $modified = Carbon::parse($v['modified']);
-            if (! $this->option('refresh-photos') && $car->dealer_modified_at && $modified->lte($car->dealer_modified_at)) {
+            // Nieuw medianummer = foto's vervangen. Ook als de auto zelf al bijgewerkt is: dan mislukte het ophalen eerder.
+            $unchanged = $car->dealer_modified_at && Carbon::parse($v['modified'])->lte($car->dealer_modified_at)
+                && (! $v['media'] || $car->dealer_media_id === null || $car->dealer_media_id === $v['media']);
+            if (! $this->option('refresh-photos') && $unchanged) {
                 continue;
             }
 
@@ -240,14 +243,14 @@ class SyncCars extends Command implements Isolatable
 
                 continue;
             }
-            $updated += $this->applyUpdate($car, $data, $modified) ? 1 : 0;
+            $updated += $this->applyUpdate($car, $data, $v) ? 1 : 0;
         }
 
         return [$updated, $failed, $read];
     }
 
     /** @return bool of er inhoudelijk iets veranderde */
-    private function applyUpdate(Car $car, array $data, Carbon $modified): bool
+    private function applyUpdate(Car $car, array $data, array $v): bool
     {
         $changed = false;
         if ((int) $car->price !== $data['price']) {
@@ -271,10 +274,12 @@ class SyncCars extends Command implements Isolatable
         if (CarDescription::isReplaceable($car->description)) {
             $car->description = CarDescription::for($car);
         }
-        $car->dealer_modified_at = $modified;
+        $car->dealer_modified_at = Carbon::parse($v['modified']);
         $car->save();
 
-        if (count($data['photos']) !== $car->images()->count() && $this->replacePhotos($car, $data['photos'])) {
+        $photosChanged = $v['media'] > 0 && $car->dealer_media_id !== $v['media'];
+        if (($photosChanged || count($data['photos']) !== $car->images()->count()) && $this->replacePhotos($car, $data['photos'])) {
+            $car->update(['dealer_media_id' => $v['media'] ?: null]); // pas onthouden als het gelukt is
             $changed = true;
         }
 
@@ -343,6 +348,7 @@ class SyncCars extends Command implements Isolatable
                     'status' => CarStatus::Available, 'is_featured' => false,
                     'vat_deductible' => $data['vat_deductible'] ?? false,
                     'dealer_slug' => $v['slug'], 'dealer_modified_at' => Carbon::parse($v['modified']),
+                    'dealer_media_id' => $v['media'] ?: null,
                 ]);
                 $car->description = CarDescription::for($car);
                 $car->save();

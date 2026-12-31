@@ -49,6 +49,7 @@ class RestoreDemoCatalog extends Command
                 // Nieuwe containers hebben nieuwe fotobestanden. Het auto-ID blijft gelijk,
                 // zodat bestaande aanvragen bij dezelfde auto blijven horen.
                 $car->images()->delete();
+                $car->update(['dealer_media_id' => $row->dealer_media_id]); // anders haalt de sync deze foto's nog eens op
                 foreach ($images as $image) {
                     $values = (array) $image;
                     unset($values['id'], $values['car_id']);

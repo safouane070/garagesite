@@ -38,7 +38,7 @@ class SyncCarsTest extends TestCase
                     $list[] = [
                         'slug' => $slug, 'title' => ['rendered' => $v['title']],
                         'link' => "https://autobedrijfrijswijk.nl/voertuig/{$slug}/",
-                        'modified' => $v['modified'], 'featured_media' => 7,
+                        'modified' => $v['modified'], 'featured_media' => $v['media'] ?? 7,
                     ] + (($v['embed'] ?? true) ? ['_embedded' => ['wp:featuredmedia' => [
                         ['source_url' => 'https://autobedrijfrijswijk.nl/wp-content/uploads/2026/09/555-1.jpg'],
                     ]]] : []);
@@ -336,6 +336,58 @@ class SyncCarsTest extends TestCase
         $this->artisan('cars:sync', ['--refresh-photos' => true, '--max-photos' => 12])->assertSuccessful();
         $this->assertCount(12, $car->fresh()->images);
         $this->assertTrue($car->fresh()->images->first()->is_primary);
+    }
+
+    /**
+     * De dealer plakte in dec 2026 een balk "Wij zijn geopend" op zijn foto's: zelfde aantal, zelfde
+     * bestandsnaam, nieuw medianummer. Zonder deze controle bleef de oude foto voorgoed staan.
+     */
+    public function test_replaced_photos_are_fetched_again_even_when_the_count_is_the_same(): void
+    {
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI']);
+        $this->artisan('cars:sync')->assertSuccessful();
+        $car = Car::firstWhere('dealer_slug', 'volkswagen-polo');
+        $before = $car->images->pluck('path')->all();
+
+        // Alleen de prijs gewijzigd: foto's blijven (en worden niet onnodig opgehaald).
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'price' => 17950, 'modified' => '2026-09-22T09:00:00']);
+        $this->artisan('cars:sync')->assertSuccessful();
+        $this->assertSame($before, $car->fresh()->images->pluck('path')->all());
+
+        // Foto's vervangen, maar het downloaden hapert: oude galerij blijft, volgende keer opnieuw.
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'media' => 8, 'modified' => '2026-09-23T09:00:00']);
+        $this->photosFail = true;
+        $this->artisan('cars:sync')->assertSuccessful();
+        $this->assertSame($before, $car->fresh()->images->pluck('path')->all());
+
+        $this->photosFail = false;
+        $this->artisan('cars:sync')->assertSuccessful();
+        $after = $car->fresh()->images;
+        $this->assertCount(2, $after);
+        $this->assertTrue($after->first()->is_primary);
+        $this->assertEmpty(array_intersect($before, $after->pluck('path')->all()));
+        Storage::disk('public')->assertMissing($before);
+        Storage::disk('public')->assertExists($after->pluck('path')->all());
+
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'media' => 0, 'modified' => '2026-09-23T09:00:00']);
+        Http::assertSentCount($sent = Http::recorded()->count());
+        $this->artisan('cars:sync')->assertSuccessful(); // niets veranderd (of fotonummer onbekend): alleen de lijst opgehaald
+        Http::assertSentCount($sent + 1);
+        $this->assertSame($after->pluck('path')->all(), $car->fresh()->images->pluck('path')->all());
+    }
+
+    /** Auto's van vóór deze controle: bij de eerstvolgende wijziging op de dealersite foto's vernieuwen. */
+    public function test_car_without_a_known_media_number_gets_fresh_photos_when_it_changes(): void
+    {
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'photos' => 1, 'modified' => '2026-09-01T00:00:00']);
+        $car = $this->carWithOnePhoto('volkswagen-polo', '2026-09-01 00:00:00');
+        $this->artisan('cars:sync')->assertSuccessful();
+        $this->assertSame(['cars/volkswagen-polo/oud.webp'], $car->fresh()->images->pluck('path')->all());
+
+        $this->vehicle('volkswagen-polo', ['title' => 'Volkswagen Polo 1.0 TSI', 'photos' => 1, 'modified' => '2026-09-22T09:00:00']);
+        $this->artisan('cars:sync')->assertSuccessful();
+        $this->assertCount(1, $car->fresh()->images);
+        Storage::disk('public')->assertMissing('cars/volkswagen-polo/oud.webp');
     }
 
     public function test_failed_photo_downloads_keep_the_old_gallery(): void

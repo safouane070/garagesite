@@ -193,7 +193,7 @@ class Car extends Model
         'slug', 'brand', 'model', 'variant', 'year', 'price', 'mileage',
         'fuel_type', 'transmission', 'color', 'body_type', 'description',
         'specs', 'options', 'status', 'is_featured', 'vat_deductible',
-        'dealer_slug', 'dealer_modified_at',
+        'dealer_slug', 'dealer_modified_at', 'dealer_media_id',
     ];
 
     /**
@@ -207,6 +207,7 @@ class Car extends Model
             'specs' => 'array',
             'options' => 'array',
             'dealer_modified_at' => 'datetime',
+            'dealer_media_id' => 'integer',
             'status' => CarStatus::class,
             'is_featured' => 'boolean',
             'vat_deductible' => 'boolean',
