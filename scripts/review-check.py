@@ -89,6 +89,9 @@ with sync_playwright() as p:
             await_link.click()
             expect(page.get_by_role('button', name="Vergroot foto's", exact=True)).to_be_visible()
             trigger = page.get_by_role('button', name="Vergroot foto's", exact=True)
+            page.wait_for_load_state('networkidle')
+            loaded = page.locator('[aria-roledescription=carrousel] .photo-track img').evaluate_all('es => es.filter(e => e.currentSrc).length')
+            assert loaded <= 2, f'Wie alleen kijkt haalt {loaded} grote foto\'s op in plaats van 2.'
             trigger.click()
             dialog = page.get_by_role('dialog')
             expect(dialog).to_be_visible()

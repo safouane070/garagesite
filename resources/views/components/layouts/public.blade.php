@@ -41,6 +41,7 @@
             'addressCountry' => 'NL',
         ],
         'openingHours' => \App\Support\OpeningHours::schema(),
+        'specialOpeningHoursSpecification' => \App\Support\OpeningHours::specialSchema(),
         'aggregateRating' => [
             '@type' => 'AggregateRating',
             'ratingValue' => (string) \App\Support\Reviews::summary()['rating'],

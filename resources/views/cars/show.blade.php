@@ -92,12 +92,12 @@
                         </div>
                         {{-- De rest laadt pas als hij bijna aan de beurt is (gallery.js: ready). --}}
                         <template x-for="n in photos.length - 1" :key="n">
-                            <div class="relative" :aria-hidden="i !== n">
+                            <div class="photo-fx relative bg-cover bg-center" :style="placeholder(n)" :aria-hidden="i !== n">
                                 <img x-show="ready[n]" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (n + 1)"
                                      sizes="{{ $photoSizes }}" :srcset="ready[n] && photos[n].srcset" :src="ready[n] && photos[n].src"
                                      onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
-                                     decoding="async" :style="placeholder(n)" @click="open()"
-                                     class="photo-fx h-full w-full cursor-zoom-in bg-cover bg-center object-cover">
+                                     @load="finished(n)" x-on:error="finished(n)"{{-- @error is van Blade --}}
+                                     decoding="async" @click="open()" class="h-full w-full cursor-zoom-in object-cover">
                             </div>
                         </template>
                     </div>
@@ -158,12 +158,13 @@
                                     {{-- cqh: de foto zo groot als het scherm toelaat, meteen op zijn eindmaat. --}}
                                     <div class="relative flex items-center justify-center px-2 [container-type:size]" :aria-hidden="i !== n" @click.self="close()">
                                         {{-- Pas laden bij openen. sizes: eerst de maat die de galerij al ophaalde, daarna de volle foto. --}}
+                                        <div class="relative bg-cover bg-center" :style="{ ...placeholder(n), aspectRatio: photo.ratio, width: `min(100%, 100cqh * ${photo.ratio})` }">
                                         <img x-show="ready[n]" :alt="{{ \Illuminate\Support\Js::from($car->title() . ' · foto ') }} + (n + 1)"
                                              :sizes="sharp[n] ? '200vw' : '{{ $photoSizes }}'" :srcset="full && ready[n] && photo.srcset" :src="full && ready[n] && photo.src"
                                              onerror="this.parentElement.classList.add('geen-foto'); this.remove()"
                                              @load="loaded[n] = true; sharpen()" decoding="async"
-                                             :style="{ ...placeholder(n), aspectRatio: photo.ratio, width: `min(100%, 100cqh * ${photo.ratio})` }"
-                                             class="select-none bg-cover bg-center object-contain">
+                                             class="h-full w-full select-none object-contain">
+                                        </div>
                                     </div>
                                 </template>
                             </div>

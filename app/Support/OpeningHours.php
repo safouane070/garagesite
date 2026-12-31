@@ -71,6 +71,24 @@ class OpeningHours
             ->values()->all();
     }
 
+    /**
+     * Afwijkende dagen voor zoekmachines; 00:00 tot 00:00 leest Google als de hele dag gesloten.
+     *
+     * @return list<array<string, string>>
+     */
+    public static function specialSchema(): array
+    {
+        return collect(config('brand.opening_hours.special', []))
+            ->filter(fn (?array $hours, string $date) => $date >= today()->toDateString())
+            ->map(fn (?array $hours, string $date) => [
+                '@type' => 'OpeningHoursSpecification',
+                'validFrom' => $date,
+                'validThrough' => $date,
+                'opens' => $hours[0] ?? '00:00',
+                'closes' => $hours[1] ?? '00:00',
+            ])->values()->all();
+    }
+
     /** @return array{0: string, 1: string}|null */
     private static function on(CarbonInterface $day): ?array
     {

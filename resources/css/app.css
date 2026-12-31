@@ -294,6 +294,7 @@
     }
 
     /* Foto die niet laadt (zie onerror in de weergave): nette melding i.p.v. een kapot plaatje. */
+    .geen-foto { background-image: none !important; }
     .geen-foto::after {
         content: 'Geen foto';
         @apply absolute inset-0 flex items-center justify-center text-xs text-cream/60;

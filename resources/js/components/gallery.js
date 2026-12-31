@@ -13,8 +13,10 @@ export default ({ photos }) => {
         i: 0,
         full: false,
         zoomed: false,
+        browsing: false,
         // Per foto een echte false: van undefined maakt Alpine een lege src, en die telt als kapotte foto.
         ready: photos.map((_, n) => n === 0), // deze foto's mogen laden: de huidige en zijn buren
+        done: photos.map(() => false), // al binnen
         loaded: [], // in de lightbox zichtbaar
         sharp: [], // in de lightbox op volle grootte
 
@@ -22,11 +24,14 @@ export default ({ photos }) => {
             if (!photos.length) return;
 
             // De buurfoto's pas na de pagina zelf: ze mogen de eerste foto niet vertragen.
-            if (document.readyState === 'complete') this.prepare();
-            else window.addEventListener('load', () => this.prepare(), { once: true });
+            if (document.readyState === 'complete') this.finished(0);
+            else window.addEventListener('load', () => this.finished(0), { once: true });
 
             this.$watch('i', (n) => {
+                this.browsing = true;
                 this.prepare();
+                // De miniaturen (9 KB) van de volgende foto's alvast: bij snel doortikken staat er dan meteen iets.
+                this.$refs.thumbs?.querySelectorAll('img').forEach((img, k) => { if (k > n && k < n + 6) img.loading = 'eager'; });
                 this.align(this.$refs.track);
                 this.align(this.$refs.fullTrack);
                 this.sharpen();
@@ -46,14 +51,28 @@ export default ({ photos }) => {
             });
         },
 
-        // Twee vooruit en één terug: bladeren is dan direct, zonder de hele serie op te halen.
+        // Bepaalt welke foto's laden. Eerst de foto in beeld; pas als die er is de buren: één vooruit voor wie
+        // alleen kijkt, twee vooruit en één terug voor wie bladert. Foto's die je voorbijtikt worden afgebroken
+        // (ready = false haalt de bron weg), anders houden ze op traag internet de foto op waar je stopt.
         prepare() {
             const count = photos.length;
-            [0, 1, 2, -1].forEach((step) => { this.ready[(this.i + step + count) % count] = true; });
+            const ahead = this.browsing ? [1, 2] : [1];
+            const isStep = (n, step) => n === (this.i + step + count) % count;
+            photos.forEach((_, n) => {
+                this.ready[n] = this.done[n] || n === this.i
+                    || ahead.some((step) => isStep(n, step) && (this.done[this.i] || this.ready[n]))
+                    || (this.browsing && this.done[this.i] && isStep(n, -1));
+            });
         },
 
-        // Zolang de foto laadt staat de miniatuur er al (die is al binnen voor de fotostrook).
-        placeholder(n) { return this.ready[n] ? { backgroundImage: `url("${photos[n].xs}")` } : {}; },
+        // Geladen of kapot: in beide gevallen is de volgende aan de beurt.
+        finished(n) {
+            this.done[n] = true;
+            this.prepare();
+        },
+
+        // Tot de foto er is staat de miniatuur (9 KB) er al, ook bij de twee buren: vegen toont nooit een leeg vlak.
+        placeholder(n) { return this.ready[n] || Math.abs(n - this.i) <= 2 ? { backgroundImage: `url("${photos[n].xs}")` } : {}; },
 
         next() { this.go((this.i + 1) % photos.length); },
         prev() { this.go((this.i - 1 + photos.length) % photos.length); },

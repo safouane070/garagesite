@@ -85,6 +85,13 @@ class StockCacheTest extends TestCase
 
         config(['brand.opening_hours.days' => [['label' => 'Zondag', 'value' => '10:00 – 14:00', 'weekdays' => [7], 'hours' => ['10:00', '14:00']]]]);
         $this->get(route('home'))->assertOk()->assertSee('"openingHours":["Su 10:00-14:00"]', false);
+
+        // Afwijkende dagen ook: vandaag nog wel, gisteren niet meer, en gesloten is 00:00-00:00.
+        $this->travelTo('2026-12-31 12:00');
+        config(['brand.opening_hours.special' => ['2026-12-30' => null, '2026-12-31' => ['09:30', '18:00'], '2027-01-01' => null]]);
+        $this->assertSame([['2026-12-31', '09:30', '18:00'], ['2027-01-01', '00:00', '00:00']],
+            array_map(fn ($day) => [$day['validFrom'], $day['opens'], $day['closes']], OpeningHours::specialSchema()));
+        $this->get(route('home'))->assertOk()->assertSee('"validFrom":"2027-01-01"', false);
     }
 
     /** Nooit een merk aanbieden dat naar een lege lijst leidt (dat deed de knop "Škoda"). */
