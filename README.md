@@ -1,26 +1,22 @@
-# Autobedrijf Rijswijk — Autogarage website
+# Autobedrijf Rijswijk
 
 [![tests](https://github.com/safouane070/garagesite/actions/workflows/tests.yml/badge.svg)](https://github.com/safouane070/garagesite/actions/workflows/tests.yml)
 
-Een complete autogarage-website gebouwd met **Laravel 13**, **MySQL/MariaDB**, **Blade + Tailwind CSS** en **Alpine.js**. Met een publieke etalage (homepage, aanbod met live filtering, detailpagina met foto-carousel) en een beveiligde admin-omgeving (Laravel Breeze) voor volledig voorraadbeheer.
-
----
+Concept-redesign van de site van een autobedrijf, gebouwd met Laravel 13, MySQL/MariaDB, Blade, Tailwind CSS en Alpine.js. Bezoekers filteren het aanbod en vragen een auto aan. In het beheer (Laravel Breeze) houdt de eigenaar de voorraad en aanvragen bij.
 
 **Live demo:** [garagesite-demo.onrender.com](https://garagesite-demo.onrender.com) · **Video:** [demo.mp4](docs/demo.mp4) (homepage, aanbod filteren, detailpagina met foto's en aanvraagformulier)
 
-![Autobedrijf Rijswijk — homepage en aanbod](docs/demo.gif)
-
----
+![Homepage en aanbod van Autobedrijf Rijswijk](docs/demo.gif)
 
 ## Functionaliteit
 
 **Publiek**
 - Homepage met uitgelichte en nieuwste occasions, echte Google-reviews (in eigen huisstijl) en vertrouwensband
-- Aanbodpagina met **instant client-side filtering** (Alpine.js): zoeken, merk, brandstof, dual-range prijs- en bouwjaar-slider, sorteren, verwijderbare filter-chips, live resultatenteller en een mobiele filter-drawer
-- Detailpagina met foto-carousel, alle specificaties, uitrusting/opties, vergelijkbare auto's en een **interesse-/aanvraagformulier** (met voorwerp, voorkeursdatum bij bezichtiging/proefrit, honeypot + rate-limiting)
-- **Diensten**-pagina (inkoop, verkoop, aankoopbemiddeling, zoekopdracht)
-- **Financial lease**-pagina met de externe FinancialLease-rekenwidget (maandbedrag-indicatie)
-- **Contact**-pagina met formulier en Google Maps, plus `over-ons`, `volkswagen-specialist`, `privacybeleid` en `algemene-voorwaarden`
+- Aanbodpagina met filters die direct in de browser werken (Alpine.js): zoeken, merk, brandstof, dual-range prijs- en bouwjaar-slider, sorteren, verwijderbare filter-chips, live resultatenteller en een mobiele filter-drawer
+- Detailpagina met foto-carousel, alle specificaties, uitrusting/opties, vergelijkbare auto's en een aanvraagformulier (met voorwerp, voorkeursdatum bij bezichtiging/proefrit, honeypot + rate-limiting)
+- Dienstenpagina (inkoop, verkoop, aankoopbemiddeling, zoekopdracht)
+- Pagina over financial lease met de externe FinancialLease-rekenwidget (maandbedrag-indicatie)
+- Contactpagina met formulier en Google Maps, plus `over-ons`, `volkswagen-specialist`, `privacybeleid` en `algemene-voorwaarden`
 - Aanvragen worden opgeslagen, via de wachtrij naar de zaak gemaild (`Reply-To` = klant) en de klant krijgt een bevestiging
 - Detailpagina met schermvullende fotoweergave (vegen, pijltjes, Escape)
 - **AVG:** fonts zelf gehost, Google Maps en het lease-aanbod laden pas na een klik, aanvragen worden na de bewaartermijn automatisch gewist, weergaven worden geteld zonder cookies of IP-adres
@@ -31,7 +27,7 @@ Een complete autogarage-website gebouwd met **Laravel 13**, **MySQL/MariaDB**, *
 
 **Admin** (`/admin`, na inloggen)
 - **Aanvragen-inbox** (`/admin/aanvragen`): open/afgehandeld, voorkeursdatum, auto, direct beantwoorden per mail of bellen; teller van open aanvragen in de navigatie
-- **Hulp** (`/admin/hulp`): korte handleiding voor de eigenaar — auto's, foto's, verkocht zetten, aanvragen, wachtwoord
+- **Hulp** (`/admin/hulp`): korte handleiding voor de eigenaar over auto's, foto's, verkocht zetten, aanvragen, wachtwoord
 - **Automatische voorraad** (`cars:sync`: in productie dagelijks, op de live demo elk uur): nieuwe auto's van de dealersite erbij (met foto's en opties), verkochte op "verkocht", prijswijzigingen bijgewerkt; stopt zelf bij een verdachte bron
 - **Inzicht:** weergaven en aanvragen per auto, plus "Meest bekeken" op het dashboard
 - Dashboard met voorraadoverzicht en statistieken
@@ -41,8 +37,6 @@ Een complete autogarage-website gebouwd met **Laravel 13**, **MySQL/MariaDB**, *
 - Uitrusting/opties per auto aanvinken uit een bestaande lijst
 - Snelle statuswijziging (beschikbaar / gereserveerd / verkocht)
 
----
-
 ## Vereisten
 
 - **PHP 8.2 of hoger** (dit project is gebouwd op PHP 8.3)
@@ -51,9 +45,7 @@ Een complete autogarage-website gebouwd met **Laravel 13**, **MySQL/MariaDB**, *
 - **MySQL of MariaDB** (bv. via XAMPP)
 - PHP-extensies `gd` en `exif`, en `upload_max_filesize` ≥ 16M / `post_max_size` ≥ 64M voor foto-uploads (zie [DEPLOY.md](DEPLOY.md))
 
-> **Let op (XAMPP):** de PHP die met oudere XAMPP-versies meekomt kan te oud zijn (Laravel 13 vereist PHP 8.2+). Op deze machine draait een losse PHP 8.3 in `C:\php83`. Vervang in de commando's hieronder `php` desnoods door het volledige pad, bv. `C:\php83\php.exe`.
-
----
+> **Let op (XAMPP):** de PHP die met oudere XAMPP-versies meekomt kan te oud zijn (Laravel 13 vereist PHP 8.2+). Vervang in de commando's hieronder `php` desnoods door het volledige pad, bv. `C:\php83\php.exe`.
 
 ## Installatie
 
@@ -80,19 +72,17 @@ php artisan storage:link
 
 > De seeder maakt alleen het beheeraccount aan. De voorraad komt overal, ook lokaal, uit de dealersite: `php artisan cars:sync --limit=20 --max-photos=6` voor een snelle lokale set, daarna `php artisan cars:enrich` voor de extra specs uit Marktplaats (zie [DEPLOY.md](DEPLOY.md)).
 
----
-
 ## Draaien
 
 Start de front-end build (Vite) en de webserver in **twee terminals**:
 
 ```bash
-# Terminal 1 — Vite (bouwt Tailwind/JS met hot reload)
+# Terminal 1: Vite (bouwt Tailwind/JS met hot reload)
 npm run dev
 ```
 
 ```bash
-# Terminal 2 — Laravel webserver
+# Terminal 2: Laravel webserver
 php artisan serve
 ```
 
@@ -104,8 +94,6 @@ Voor een productie-build (dan is `npm run dev` niet nodig):
 npm run build
 php artisan serve
 ```
-
----
 
 ## Testen
 
@@ -122,8 +110,6 @@ Wat er onder andere wordt getest:
 - **Aanvraagformulier** (`LeadTest`): een bezoeker kan een aanvraag doen, de honeypot houdt bots tegen, validatiemeldingen zijn Nederlands, de bevestigingsmail gaat naar de klant, een mislukte wachtrij blokkeert de bezoeker niet.
 - Verder: inloggen en wachtwoordherstel, beheerrechten, foto-uploads, privacy (AVG), foutpagina's en de publieke pagina's.
 
----
-
 ## Inloggen (admin)
 
 Na `php artisan migrate --seed` bestaat er een beheerdersaccount:
@@ -135,9 +121,7 @@ Na `php artisan migrate --seed` bestaat er een beheerdersaccount:
 > Dit account bestaat alleen in je lokale demo-database (door de seeder). In productie maakt de seeder alleen het beheeraccount aan, met een eigen wachtwoord; gebruik `password` dus nooit op een echte server.
 
 Log in via **http://localhost:8000/login** en beheer de voorraad op **/admin**.
-Publieke registratie is bewust uitgeschakeld — extra accounts maak je via de seeder of `php artisan tinker`.
-
----
+Publieke registratie is uitgeschakeld. Extra accounts maak je via de seeder of `php artisan tinker`.
 
 ## Structuur (kort)
 
@@ -173,15 +157,13 @@ scripts/live-check.py            # Browsercheck (Playwright) van site + beheer, 
 
 ## Ontwerpkeuzes
 
-- **Signatuur:** donker "automotive-premium" thema (obsidiaan + het rode merk-accent `#D90429` van de dealer), scherpe hoeken met hairline-scheidingen i.p.v. overal identieke cards. De `brass`-token in `tailwind.config.js` houdt om historische redenen de rode waarden (naam is legacy).
+- **Uiterlijk:** donker thema met het rood van de dealer (`#D90429`), scherpe hoeken en dunne scheidingslijnen. De `brass`-token in `tailwind.config.js` houdt om historische redenen de rode waarden (naam is legacy).
 - **Typografie:** Space Grotesk (display) + Inter (tekst) + JetBrains Mono (technische spec-labels).
-- **Iconen:** één consistente [Lucide](https://lucide.dev)-set via een eigen `<x-icon>`-component (geen emoji).
-- Kleuren en fonts staan als tokens in `tailwind.config.js` — pas ze daar aan om de hele huisstijl te wijzigen.
-
----
+- **Iconen:** [Lucide](https://lucide.dev), via een eigen `<x-icon>`-component.
+- Kleuren en fonts staan als tokens in `tailwind.config.js`. Pas ze daar aan om de hele huisstijl te wijzigen.
 
 ## Licentie
 
 Uitgebracht onder de [MIT-licentie](LICENSE).
 
-Gemaakt door **Safouane Lahoua** — [github.com/safouane070](https://github.com/safouane070)
+Gemaakt door Safouane Lahoua, [github.com/safouane070](https://github.com/safouane070)
